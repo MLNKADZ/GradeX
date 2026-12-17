@@ -1,0 +1,2830 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GradeX — Semester Average Calculator</title>
+
+<script>
+const CREDITS = {
+  appName:      "GradeX",
+  appSubtitle:  "Semester Average Calculator",
+  appSubtitleAr:"حاسبة المعدل الفصلي",
+  version:      "2.0",
+  builtFor:     "Faculty of Natural & Life Sciences",
+  builtForAr:   "كلية العلوم الطبيعية والحياة",
+  author:       "Built with ❤️ for students",
+  authorAr:     "صُنع بـ❤️ للطلاب",
+  university:   "",
+  year:         "2026"
+};
+</script>
+
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+
+<style>
+/* ===== CSS VARIABLES ===== */
+:root {
+  --bg-deep:      #030810;
+  --bg-mid:       #060f1e;
+  --bg-panel:     #091628;
+  --bg-card:      #0c1e38;
+  --bg-input:     #071222;
+  --accent-cyan:  #00e5ff;
+  --accent-blue:  #2979ff;
+  --accent-violet:#7c4dff;
+  --accent-green: #00e676;
+  --accent-yellow:#ffd740;
+  --accent-red:   #ff1744;
+  --text-primary: #e0f4ff;
+  --text-secondary:#7fb3d3;
+  --text-muted:   #3a6080;
+  --border-glow:  rgba(0,229,255,0.15);
+  --border-dim:   rgba(0,229,255,0.06);
+  --grid-line:    rgba(0,229,255,0.04);
+  --pass-color:   #00e676;
+  --border-color: #00e676;
+  --warn-color:   #ffd740;
+  --fail-color:   #ff1744;
+  --radius:       10px;
+  --radius-lg:    16px;
+  --shadow-glow:  0 0 30px rgba(0,229,255,0.08);
+  --transition:   0.25s cubic-bezier(0.4,0,0.2,1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Rajdhani', sans-serif;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+body.rtl {
+  font-family: 'Cairo', 'Rajdhani', sans-serif;
+  direction: rtl;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  top: -30%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 900px;
+  height: 600px;
+  background: radial-gradient(ellipse, rgba(41,121,255,0.07) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-deep); }
+::-webkit-scrollbar-thumb { background: var(--accent-blue); border-radius: 3px; }
+
+.app-wrapper {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 16px 60px;
+}
+
+/* ===== HEADER ===== */
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 0 16px;
+  border-bottom: 1px solid var(--border-dim);
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.logo-block { display: flex; align-items: center; gap: 14px; }
+
+.logo-icon {
+  width: 44px; height: 44px;
+  border: 2px solid var(--accent-cyan);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  box-shadow: 0 0 16px rgba(0,229,255,0.3);
+  background: rgba(0,229,255,0.05);
+  flex-shrink: 0;
+}
+
+.logo-text { display: flex; flex-direction: column; }
+
+.logo-name {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(18px, 4vw, 26px);
+  font-weight: 900;
+  color: var(--accent-cyan);
+  letter-spacing: 3px;
+  text-shadow: 0 0 20px rgba(0,229,255,0.5);
+  line-height: 1;
+}
+
+.logo-sub {
+  font-size: clamp(10px, 2.5vw, 13px);
+  color: var(--text-secondary);
+  letter-spacing: 1px;
+  margin-top: 2px;
+  font-family: 'Rajdhani', sans-serif;
+}
+
+body.rtl .logo-sub { font-family: 'Cairo', sans-serif; }
+
+.header-controls { display: flex; align-items: center; gap: 10px; }
+
+.lang-toggle {
+  display: flex;
+  background: var(--bg-input);
+  border: 1px solid var(--border-glow);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.lang-btn {
+  padding: 7px 14px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  transition: var(--transition);
+  letter-spacing: 1px;
+}
+
+.lang-btn.active {
+  background: var(--accent-cyan);
+  color: var(--bg-deep);
+}
+
+/* ===== STEP INDICATOR ===== */
+.step-indicator {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+  align-items: center;
+}
+
+.step-dot {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--text-muted);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  transition: var(--transition);
+  flex-shrink: 0;
+}
+
+.step-dot.done { border-color: var(--accent-green); color: var(--accent-green); background: rgba(0,230,118,0.1); }
+.step-dot.active { border-color: var(--accent-cyan); color: var(--bg-deep); background: var(--accent-cyan); box-shadow: 0 0 12px rgba(0,229,255,0.4); }
+
+.step-line { flex: 1; height: 2px; background: var(--border-dim); border-radius: 1px; }
+.step-line.done { background: var(--accent-green); }
+
+/* ===== SELECTION PANEL ===== */
+.select-panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-glow);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.select-panel h2 {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(14px,3vw,18px);
+  color: var(--accent-cyan);
+  margin-bottom: 16px;
+  letter-spacing: 2px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+body.rtl .select-panel h2 { font-family: 'Cairo', sans-serif; letter-spacing: 0; }
+
+.select-panel h2::before {
+  content: '';
+  display: inline-block;
+  width: 4px;
+  height: 20px;
+  background: var(--accent-cyan);
+  border-radius: 2px;
+}
+
+.btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.choice-btn {
+  padding: 11px 24px;
+  border: 1px solid var(--border-glow);
+  background: var(--bg-input);
+  color: var(--text-secondary);
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: clamp(13px,2.5vw,15px);
+  font-weight: 600;
+  font-family: inherit;
+  transition: var(--transition);
+  letter-spacing: 0.5px;
+  position: relative;
+  overflow: hidden;
+}
+
+body.rtl .choice-btn { font-family: 'Cairo', sans-serif; }
+
+.choice-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, transparent, rgba(0,229,255,0.05));
+  opacity: 0;
+  transition: var(--transition);
+}
+
+.choice-btn:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+.choice-btn:hover::after { opacity: 1; }
+.choice-btn.selected {
+  border-color: var(--accent-cyan);
+  background: rgba(0,229,255,0.12);
+  color: var(--accent-cyan);
+  box-shadow: 0 0 14px rgba(0,229,255,0.2);
+}
+
+/* ===== FORM PANEL ===== */
+.form-panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-glow);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.form-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.form-title {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(14px,3vw,18px);
+  color: var(--accent-cyan);
+  letter-spacing: 2px;
+}
+
+body.rtl .form-title { font-family: 'Cairo', sans-serif; letter-spacing: 0; }
+
+.modules-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.module-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-dim);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  transition: var(--transition);
+}
+
+.module-card:hover { border-color: var(--border-glow); }
+
+.module-label {
+  font-size: clamp(12px,2.5vw,14px);
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+body.rtl .module-label { font-family: 'Cairo', sans-serif; }
+
+.module-emoji { font-size: 16px; flex-shrink: 0; }
+
+.inputs-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.input-group { display: flex; flex-direction: column; gap: 5px; }
+
+.input-label {
+  font-size: clamp(10px,2vw,12px);
+  color: var(--text-secondary);
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+body.rtl .input-label { font-family: 'Cairo', sans-serif; font-size: clamp(11px,2vw,13px); }
+
+.score-input {
+  background: var(--bg-input);
+  border: 1px solid var(--border-dim);
+  border-radius: 6px;
+  color: var(--text-primary);
+  padding: 8px 10px;
+  font-size: clamp(13px,2.5vw,15px);
+  font-family: 'Orbitron', monospace;
+  font-weight: 700;
+  text-align: center;
+  transition: var(--transition);
+  width: 100%;
+  -moz-appearance: textfield;
+}
+
+.score-input::-webkit-outer-spin-button,
+.score-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+.score-input:focus {
+  outline: none;
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 10px rgba(0,229,255,0.2);
+  background: rgba(0,229,255,0.04);
+}
+
+.score-input.invalid { border-color: var(--accent-red); box-shadow: 0 0 8px rgba(255,23,68,0.2); }
+.score-input.valid { border-color: var(--accent-green); }
+
+.coeff-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(124,77,255,0.15);
+  border: 1px solid rgba(124,77,255,0.3);
+  color: var(--accent-violet);
+  font-size: 11px;
+  font-weight: 700;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+body.rtl .coeff-badge { margin-left: 0; margin-right: auto; }
+
+.calc-btn {
+  width: 100%;
+  padding: 14px 24px;
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-violet));
+  border: none;
+  border-radius: var(--radius);
+  color: #fff;
+  font-size: clamp(14px,3vw,17px);
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+body.rtl .calc-btn { font-family: 'Cairo', sans-serif; letter-spacing: 0; }
+
+.calc-btn::before {
+  content: '';
+  position: absolute;
+  top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background: conic-gradient(transparent 0deg, rgba(255,255,255,0.08) 60deg, transparent 120deg);
+  animation: rotateSweep 3s linear infinite;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.calc-btn:hover::before { opacity: 1; }
+.calc-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(41,121,255,0.4); }
+.calc-btn:active { transform: translateY(0); }
+
+@keyframes rotateSweep {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.reset-btn {
+  padding: 10px 18px;
+  border: 1px solid var(--border-glow);
+  background: transparent;
+  color: var(--text-secondary);
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  transition: var(--transition);
+}
+
+.reset-btn:hover { border-color: var(--accent-red); color: var(--accent-red); }
+
+/* ===== RESULTS ===== */
+.results-container {
+  animation: fadeSlideUp 0.4s ease;
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.result-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-glow);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.result-card-header {
+  background: linear-gradient(135deg, rgba(41,121,255,0.15), rgba(124,77,255,0.12));
+  border-bottom: 1px solid var(--border-glow);
+  padding: 22px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.result-path-label { display: flex; flex-direction: column; gap: 4px; }
+
+.result-path-text {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(13px,2.8vw,16px);
+  color: var(--accent-cyan);
+  letter-spacing: 2px;
+}
+
+body.rtl .result-path-text { font-family: 'Cairo', sans-serif; letter-spacing: 0; }
+
+.result-path-sub { font-size: 13px; color: var(--text-secondary); }
+body.rtl .result-path-sub { font-family: 'Cairo', sans-serif; }
+
+.overall-score-display {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+body.rtl .overall-score-display { align-items: flex-start; }
+
+.overall-number {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(32px,7vw,48px);
+  font-weight: 900;
+  line-height: 1;
+}
+
+.overall-number.pass { color: var(--accent-green); text-shadow: 0 0 20px rgba(0,230,118,0.4); }
+.overall-number.warn { color: var(--accent-yellow); text-shadow: 0 0 20px rgba(255,215,64,0.4); }
+.overall-number.fail { color: var(--accent-red); text-shadow: 0 0 20px rgba(255,23,68,0.4); }
+
+.overall-status {
+  font-size: clamp(12px,2.5vw,15px);
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-align: right;
+}
+
+body.rtl .overall-status { text-align: left; font-family: 'Cairo', sans-serif; letter-spacing: 0; }
+
+.status-excellent { color: #64ffda; }
+.status-good      { color: var(--accent-green); }
+.status-average   { color: var(--accent-yellow); }
+.status-borderline{ color: #ff9100; }
+.status-fail      { color: var(--accent-red); }
+
+.modules-results {
+  padding: 20px 24px;
+  display: grid;
+  gap: 10px;
+}
+
+.module-result-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  border-left: 3px solid transparent;
+  transition: var(--transition);
+}
+
+body.rtl .module-result-row { border-left: none; border-right: 3px solid transparent; }
+
+.module-result-row.pass { border-color: var(--accent-green); }
+.module-result-row.warn { border-color: var(--accent-yellow); }
+.module-result-row.fail { border-color: var(--accent-red); }
+
+.module-result-name {
+  font-size: clamp(13px,2.5vw,15px);
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body.rtl .module-result-name { font-family: 'Cairo', sans-serif; }
+
+.module-result-score {
+  font-family: 'Orbitron', monospace;
+  font-weight: 700;
+  font-size: clamp(14px,2.8vw,17px);
+  min-width: 52px;
+  text-align: center;
+}
+
+.module-result-score.pass { color: var(--accent-green); }
+.module-result-score.warn { color: var(--accent-yellow); }
+.module-result-score.fail { color: var(--accent-red); }
+
+.module-result-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.5px;
+  min-width: 50px;
+  text-align: center;
+}
+
+body.rtl .module-result-badge { font-family: 'Cairo', sans-serif; letter-spacing: 0; min-width: 60px; font-size: 12px; }
+
+.module-result-badge.pass { background: rgba(0,230,118,0.12); color: var(--accent-green); border: 1px solid rgba(0,230,118,0.2); }
+.module-result-badge.warn { background: rgba(255,215,64,0.12); color: var(--accent-yellow); border: 1px solid rgba(255,215,64,0.2); }
+.module-result-badge.fail { background: rgba(255,23,68,0.12); color: var(--accent-red); border: 1px solid rgba(255,23,68,0.2); }
+
+/* ===== EXPORT PANEL ===== */
+.export-panel {
+  border-top: 1px solid var(--border-dim);
+  padding: 18px 24px 20px;
+}
+
+.export-panel-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}
+
+body.rtl .export-panel-title { font-family: 'Cairo', sans-serif; letter-spacing: 0; font-size: 12px; }
+
+.export-name-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.export-name-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+body.rtl .export-name-label { font-family: 'Cairo', sans-serif; }
+
+.export-name-input {
+  flex: 1;
+  min-width: 160px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-glow);
+  border-radius: 8px;
+  color: var(--text-primary);
+  padding: 8px 12px;
+  font-size: 14px;
+  font-family: inherit;
+  transition: var(--transition);
+}
+
+body.rtl .export-name-input { font-family: 'Cairo', sans-serif; text-align: right; }
+.export-name-input:focus { outline: none; border-color: var(--accent-cyan); box-shadow: 0 0 8px rgba(0,229,255,0.15); }
+.export-name-input::placeholder { color: var(--text-muted); }
+
+.export-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.export-btn {
+  flex: 1;
+  min-width: 130px;
+  padding: 11px 18px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-glow);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: clamp(12px,2.5vw,14px);
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+body.rtl .export-btn { font-family: 'Cairo', sans-serif; }
+.export-btn:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+.export-btn.img-btn:hover { border-color: var(--accent-green); color: var(--accent-green); }
+.export-btn.pdf-btn:hover { border-color: var(--accent-red); color: var(--accent-red); }
+
+/* ===== TOAST ===== */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--bg-card);
+  border: 1px solid var(--border-glow);
+  border-radius: var(--radius);
+  padding: 12px 22px;
+  font-size: 14px;
+  color: var(--text-primary);
+  z-index: 1000;
+  transition: transform 0.3s ease;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  white-space: nowrap;
+}
+
+body.rtl .toast { font-family: 'Cairo', sans-serif; }
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast.success { border-color: var(--accent-green); }
+.toast.error { border-color: var(--accent-red); }
+.toast.warning { border-color: var(--accent-yellow); }
+
+/* ===== SCROLL TOP ===== */
+.scroll-top {
+  position: fixed;
+  bottom: 24px;
+  right: 20px;
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  background: var(--accent-blue);
+  border: none;
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  box-shadow: 0 4px 16px rgba(41,121,255,0.4);
+  transition: var(--transition);
+}
+
+.scroll-top.visible { display: flex; }
+.scroll-top:hover { transform: translateY(-2px); }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* ===== RESPONSIVE ===== */
+@media (min-width: 640px) {
+  .modules-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (min-width: 900px) {
+  .modules-grid { grid-template-columns: 1fr 1fr 1fr; }
+}
+
+@media (max-width: 480px) {
+  .select-panel, .form-panel { padding: 16px; }
+  .result-card-header { padding: 16px; }
+  .modules-results { padding: 14px 16px; }
+  .export-panel { padding: 14px 16px 16px; }
+}
+
+#export-canvas { display: none; }
+
+/* ===== SECTION SYSTEM ===== */
+.section { display: none; }
+.section.active { display: block; }
+
+/* ===== NAV TABS ===== */
+.nav-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-dim);
+  border-radius: var(--radius-lg);
+  padding: 6px;
+  margin-bottom: 28px;
+  overflow-x: auto;
+}
+
+.nav-tab {
+  flex: 1;
+  min-width: 90px;
+  padding: 10px 14px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: clamp(12px, 2.5vw, 15px);
+  font-weight: 600;
+  font-family: inherit;
+  letter-spacing: 0.5px;
+  transition: var(--transition);
+  white-space: nowrap;
+  text-align: center;
+}
+
+body.rtl .nav-tab { font-family: 'Cairo', sans-serif; }
+
+.nav-tab.active {
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-violet));
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(41,121,255,0.4);
+}
+
+.nav-tab:hover:not(.active) { color: var(--accent-cyan); background: var(--border-dim); }
+
+/* ===== CREDITS TAB PULSE ===== */
+.nav-tab.credits-tab {
+  position: relative;
+}
+
+.nav-tab.credits-tab::after {
+  content: '✦';
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  font-size: 8px;
+  color: var(--accent-yellow);
+  animation: starPulse 2s ease-in-out infinite;
+}
+
+@keyframes starPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.7); }
+}
+
+/* ===== CREDITS PAGE ===== */
+.credits-hero {
+  position: relative;
+  background: linear-gradient(135deg, rgba(41,121,255,0.12), rgba(124,77,255,0.15), rgba(0,229,255,0.08));
+  border: 1px solid var(--border-glow);
+  border-radius: var(--radius-lg);
+  padding: 48px 32px 40px;
+  margin-bottom: 24px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.credits-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.credits-hero-glow {
+  position: absolute;
+  top: -60px; left: 50%;
+  transform: translateX(-50%);
+  width: 400px; height: 300px;
+  background: radial-gradient(ellipse, rgba(124,77,255,0.2) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.credits-avatar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 90px; height: 90px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-violet));
+  font-size: 40px;
+  margin-bottom: 20px;
+  box-shadow: 0 0 40px rgba(124,77,255,0.5), 0 0 80px rgba(41,121,255,0.2);
+  animation: avatarFloat 4s ease-in-out infinite;
+}
+
+@keyframes avatarFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.credits-avatar::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet)) border-box;
+  -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: destination-out;
+  mask-composite: exclude;
+  animation: rotateSweep 4s linear infinite;
+}
+
+.credits-name {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(22px, 5vw, 34px);
+  font-weight: 900;
+  color: var(--text-primary);
+  letter-spacing: 2px;
+  margin-bottom: 6px;
+  position: relative;
+}
+
+.credits-studio {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(13px, 2.5vw, 16px);
+  font-weight: 700;
+  color: var(--accent-cyan);
+  letter-spacing: 4px;
+  text-shadow: 0 0 20px rgba(0,229,255,0.4);
+  margin-bottom: 16px;
+  position: relative;
+}
+
+.credits-tagline {
+  font-size: clamp(13px, 2.5vw, 15px);
+  color: var(--text-secondary);
+  max-width: 480px;
+  margin: 0 auto 24px;
+  line-height: 1.7;
+  position: relative;
+}
+
+body.rtl .credits-tagline { font-family: 'Cairo', sans-serif; }
+
+.credits-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+  opacity: 0.3;
+  margin: 0 auto 24px;
+  max-width: 300px;
+  position: relative;
+}
+
+/* ===== CONTACT CARD ===== */
+.contact-section {
+  margin-bottom: 24px;
+}
+
+.contact-section-title {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(11px, 2vw, 13px);
+  color: var(--text-muted);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.contact-section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-dim);
+}
+
+body.rtl .contact-section-title { font-family: 'Cairo', sans-serif; letter-spacing: 0; }
+
+.contact-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-glow);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  cursor: pointer;
+  transition: var(--transition);
+  text-decoration: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.contact-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, transparent, rgba(0,229,255,0.04));
+  opacity: 0;
+  transition: var(--transition);
+}
+
+.contact-card:hover { border-color: rgba(0,229,255,0.4); transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,229,255,0.12); }
+.contact-card:hover::before { opacity: 1; }
+
+.contact-icon {
+  width: 54px; height: 54px;
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.contact-icon.telegram {
+  background: linear-gradient(135deg, #0088cc, #00b4d8);
+  box-shadow: 0 0 20px rgba(0,136,204,0.4);
+}
+
+/* Uncomment to add more contact types:
+.contact-icon.github {
+  background: linear-gradient(135deg, #24292e, #40464d);
+  box-shadow: 0 0 20px rgba(36,41,46,0.6);
+}
+.contact-icon.email {
+  background: linear-gradient(135deg, #ea4335, #ff6d6d);
+  box-shadow: 0 0 20px rgba(234,67,53,0.4);
+}
+.contact-icon.instagram {
+  background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045);
+  box-shadow: 0 0 20px rgba(131,58,180,0.4);
+}
+*/
+
+.contact-info { flex: 1; }
+
+.contact-platform {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+body.rtl .contact-platform { font-family: 'Cairo', sans-serif; letter-spacing: 0; }
+
+.contact-handle {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(16px, 3.5vw, 20px);
+  font-weight: 700;
+  color: var(--accent-cyan);
+  text-shadow: 0 0 16px rgba(0,229,255,0.3);
+}
+
+.contact-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+body.rtl .contact-desc { font-family: 'Cairo', sans-serif; }
+
+.contact-arrow {
+  font-size: 22px;
+  color: var(--text-muted);
+  transition: var(--transition);
+  flex-shrink: 0;
+}
+
+.contact-card:hover .contact-arrow { color: var(--accent-cyan); transform: translateX(4px); }
+body.rtl .contact-card:hover .contact-arrow { transform: translateX(-4px); }
+
+/* ===== SERVICES GRID ===== */
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.service-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-dim);
+  border-radius: var(--radius-lg);
+  padding: 20px 18px;
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+
+.service-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent-blue), var(--accent-violet));
+  transform: scaleX(0);
+  transition: var(--transition);
+  transform-origin: left;
+}
+
+.service-card:hover { border-color: var(--border-glow); transform: translateY(-2px); }
+.service-card:hover::after { transform: scaleX(1); }
+
+.service-emoji {
+  font-size: 28px;
+  margin-bottom: 10px;
+  display: block;
+}
+
+.service-title {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(12px, 2.2vw, 14px);
+  color: var(--text-primary);
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+
+body.rtl .service-title { font-family: 'Cairo', sans-serif; letter-spacing: 0; }
+
+.service-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+body.rtl .service-desc { font-family: 'Cairo', sans-serif; }
+
+/* ===== CTA BANNER ===== */
+.cta-banner {
+  background: linear-gradient(135deg, rgba(41,121,255,0.15), rgba(124,77,255,0.15));
+  border: 1px solid rgba(124,77,255,0.3);
+  border-radius: var(--radius-lg);
+  padding: 28px 24px;
+  text-align: center;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.cta-banner::before {
+  content: '{ }';
+  position: absolute;
+  top: 50%; left: 16px;
+  transform: translateY(-50%);
+  font-family: 'Orbitron', monospace;
+  font-size: 60px;
+  color: rgba(41,121,255,0.06);
+  font-weight: 900;
+  pointer-events: none;
+}
+
+.cta-banner::after {
+  content: '< />';
+  position: absolute;
+  top: 50%; right: 16px;
+  transform: translateY(-50%);
+  font-family: 'Orbitron', monospace;
+  font-size: 60px;
+  color: rgba(124,77,255,0.06);
+  font-weight: 900;
+  pointer-events: none;
+}
+
+.cta-title {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(16px, 3.5vw, 22px);
+  font-weight: 900;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+  letter-spacing: 1px;
+}
+
+body.rtl .cta-title { font-family: 'Cairo', sans-serif; letter-spacing: 0; }
+
+.cta-sub {
+  font-size: clamp(13px, 2.5vw, 15px);
+  color: var(--text-secondary);
+  margin-bottom: 20px;
+  line-height: 1.6;
+}
+
+body.rtl .cta-sub { font-family: 'Cairo', sans-serif; }
+
+.cta-price-note {
+  display: inline-block;
+  background: rgba(0,230,118,0.1);
+  border: 1px solid rgba(0,230,118,0.25);
+  color: var(--accent-green);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 16px;
+  border-radius: 20px;
+  margin-bottom: 20px;
+  letter-spacing: 0.5px;
+}
+
+body.rtl .cta-price-note { font-family: 'Cairo', sans-serif; }
+
+.cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 32px;
+  background: linear-gradient(135deg, #0088cc, #00b4d8);
+  border: none;
+  border-radius: var(--radius);
+  color: #fff;
+  font-size: clamp(14px, 3vw, 16px);
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: var(--transition);
+  text-decoration: none;
+  box-shadow: 0 4px 20px rgba(0,136,204,0.4);
+}
+
+body.rtl .cta-btn { font-family: 'Cairo', sans-serif; }
+.cta-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,136,204,0.55); }
+.cta-btn:active { transform: translateY(0); }
+
+/* ===== BUILT WITH ===== */
+.built-with {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-dim);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  margin-bottom: 24px;
+}
+
+.built-with-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+body.rtl .built-with-title { font-family: 'Cairo', sans-serif; letter-spacing: 0; }
+
+.tech-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tech-tag {
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: 'Orbitron', monospace;
+  border: 1px solid;
+}
+
+.tech-tag.html  { color: #ff6d00; border-color: rgba(255,109,0,0.3); background: rgba(255,109,0,0.08); }
+.tech-tag.css   { color: #2979ff; border-color: rgba(41,121,255,0.3); background: rgba(41,121,255,0.08); }
+.tech-tag.js    { color: #ffd740; border-color: rgba(255,215,64,0.3); background: rgba(255,215,64,0.08); }
+.tech-tag.py    { color: #00e676; border-color: rgba(0,230,118,0.3); background: rgba(0,230,118,0.08); }
+
+/* ===== VERSION FOOTER ===== */
+.credits-footer {
+  text-align: center;
+  padding: 16px;
+  color: var(--text-muted);
+  font-size: 12px;
+  border-top: 1px solid var(--border-dim);
+  margin-top: 8px;
+}
+
+body.rtl .credits-footer { font-family: 'Cairo', sans-serif; }
+/* ===== CUSTOM SETUP ===== */
+.custom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border-dim);
+}
+
+.custom-row:last-of-type { border-bottom: none; }
+
+.custom-label {
+  font-size: clamp(13px,2.5vw,15px);
+  font-weight: 600;
+  color: var(--text-primary);
+  flex: 1;
+  min-width: 180px;
+}
+
+body.rtl .custom-label { font-family: 'Cairo', sans-serif; }
+
+.custom-stepper {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  background: var(--bg-input);
+  border: 1px solid var(--border-glow);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.stepper-btn {
+  width: 38px; height: 38px;
+  border: none;
+  background: transparent;
+  color: var(--accent-cyan);
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: inherit;
+}
+
+.stepper-btn:hover { background: rgba(0,229,255,0.1); }
+
+.stepper-val {
+  min-width: 42px;
+  text-align: center;
+  font-family: 'Orbitron', monospace;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+  border-left: 1px solid var(--border-dim);
+  border-right: 1px solid var(--border-dim);
+  line-height: 38px;
+}
+
+.rate-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+  width: 100%;
+}
+
+.rate-pill {
+  padding: 7px 16px;
+  border: 1px solid var(--border-glow);
+  background: var(--bg-input);
+  color: var(--text-secondary);
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: 'Orbitron', monospace;
+  transition: var(--transition);
+}
+
+.rate-pill:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+.rate-pill.selected {
+  border-color: var(--accent-cyan);
+  background: rgba(0,229,255,0.12);
+  color: var(--accent-cyan);
+  box-shadow: 0 0 10px rgba(0,229,255,0.2);
+}
+
+.rate-pill.custom-rate-pill { border-color: rgba(255,215,64,0.3); color: var(--accent-yellow); }
+.rate-pill.custom-rate-pill.selected { border-color: var(--accent-yellow); background: rgba(255,215,64,0.1); }
+
+.custom-rate-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  width: 100%;
+}
+
+/* Custom module name input inside module card */
+.module-name-input, .custom-name-input {
+  flex: 1;
+  background: var(--bg-input);
+  border: 1px solid var(--border-dim);
+  border-radius: 6px;
+  color: var(--text-primary);
+  padding: 6px 10px;
+  font-size: 13px;
+  font-family: inherit;
+  transition: var(--transition);
+  min-width: 0;
+}
+
+body.rtl .module-name-input,
+body.rtl .custom-name-input { font-family: 'Cairo', sans-serif; text-align: right; }
+.module-name-input:focus,
+.custom-name-input:focus { outline: none; border-color: var(--accent-cyan); box-shadow: 0 0 8px rgba(0,229,255,0.15); }
+.module-name-input::placeholder,
+.custom-name-input::placeholder { color: var(--text-muted); font-style: italic; }
+
+/* Stepper direct number input */
+.stepper-direct {
+  width: 50px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-glow);
+  border-radius: 6px;
+  color: var(--text-primary);
+  padding: 5px 6px;
+  font-size: 14px;
+  font-family: 'Orbitron', monospace;
+  font-weight: 700;
+  text-align: center;
+  -moz-appearance: textfield;
+  transition: var(--transition);
+}
+.stepper-direct::-webkit-outer-spin-button,
+.stepper-direct::-webkit-inner-spin-button { -webkit-appearance: none; }
+.stepper-direct:focus { outline: none; border-color: var(--accent-cyan); }
+
+.module-type-badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  margin-left: 4px;
+  flex-shrink: 0;
+}
+
+.module-type-badge.has-td { background: rgba(0,229,255,0.1); color: var(--accent-cyan); border: 1px solid rgba(0,229,255,0.2); }
+.module-type-badge.no-td  { background: rgba(124,77,255,0.1); color: var(--accent-violet); border: 1px solid rgba(124,77,255,0.2); }
+
+/* Coeff input in custom mode */
+.coeff-input {
+  width: 64px;
+  background: var(--bg-input);
+  border: 1px solid rgba(124,77,255,0.3);
+  border-radius: 6px;
+  color: var(--accent-violet);
+  padding: 6px 8px;
+  font-size: 13px;
+  font-family: 'Orbitron', monospace;
+  font-weight: 700;
+  text-align: center;
+  transition: var(--transition);
+  -moz-appearance: textfield;
+}
+
+.coeff-input::-webkit-outer-spin-button,
+.coeff-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+.coeff-input:focus { outline: none; border-color: var(--accent-violet); box-shadow: 0 0 8px rgba(124,77,255,0.25); }
+#live-preview { position:sticky; bottom:8px; z-index:20; display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px;
+  margin:12px 0; padding:10px 14px; border-radius:10px; background:#0a1628; border:1px solid rgba(0,229,255,0.35);
+  color:#7fb3d3; font-weight:600; font-size:13px; box-shadow:0 4px 18px rgba(0,0,0,0.5); }
+#live-preview[hidden] { display:none; }
+#live-need { flex-basis:100%; color:#ffd740; }
+#live-need:empty, .need-hint:empty { display:none; }
+.need-hint { margin-top:8px; font-size:12px; font-weight:600; color:#ffd740; }
+body:has(#live-preview:not([hidden])) #scroll-top-btn { bottom:92px; }
+#live-count { flex:1; }
+#live-value { font-family:Orbitron,monospace; font-size:20px; color:#e0f4ff; }
+#live-value.pass, #live-value.pass + #live-status { color:#00e676; }
+#live-value.warn, #live-value.warn + #live-status { color:#ffd740; }
+#live-value.fail, #live-value.fail + #live-status { color:#ff1744; }
+</style>
+</head>
+<body>
+
+<canvas id="export-canvas"></canvas>
+
+<div class="app-wrapper">
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="logo-block">
+      <div class="logo-icon">🧬</div>
+      <div class="logo-text">
+        <span class="logo-name" id="app-name-header">GradeX</span>
+        <span class="logo-sub" id="app-subtitle-header">Semester Average Calculator</span>
+      </div>
+    </div>
+    <div class="header-controls">
+      <div class="lang-toggle">
+        <button class="lang-btn active" id="btn-en" onclick="setLang('en')">EN</button>
+        <button class="lang-btn" id="btn-ar" onclick="setLang('ar')">عر</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- NAV TABS -->
+  <nav class="nav-tabs">
+    <button class="nav-tab active" data-tab="calculator" onclick="switchTab('calculator')" id="tab-calculator">🧮 Calculator</button>
+    <button class="nav-tab credits-tab" data-tab="credits" onclick="switchTab('credits')" id="tab-credits">✦ About & Contact</button>
+  </nav>
+
+  <!-- CALCULATOR -->
+  <div class="section active" id="section-calculator">
+
+    <div class="step-indicator" id="step-indicator">
+      <div class="step-dot active" id="step-1">1</div>
+      <div class="step-line" id="line-1"></div>
+      <div class="step-dot" id="step-2">2</div>
+      <div class="step-line" id="line-2"></div>
+      <div class="step-dot" id="step-3">3</div>
+      <div class="step-line" id="line-3"></div>
+      <div class="step-dot" id="step-4">4</div>
+      <div class="step-line" id="line-4"></div>
+      <div class="step-dot" id="step-5">5</div>
+    </div>
+
+    <div class="select-panel" id="panel-faculty">
+      <h2 id="label-choose-faculty">🏛️ CHOOSE FACULTY / MODE</h2>
+      <div class="btn-group">
+        <button class="choice-btn" onclick="selectFaculty('SNV')" id="btn-snv">🧬 SNV — Natural &amp; Life Sciences</button>
+        <button class="choice-btn" onclick="selectFaculty('Custom')" id="btn-custom" style="border-color:rgba(255,215,64,0.4);color:var(--accent-yellow);">⚙️ Custom</button>
+      </div>
+    </div>
+
+    <div class="select-panel" id="panel-year" style="display:none">
+      <h2 id="label-choose-year">📅 CHOOSE YEAR</h2>
+      <div class="btn-group">
+        <button class="choice-btn" onclick="selectYear('Year 1')" id="btn-y1">🎓 Year 1</button>
+        <button class="choice-btn" onclick="selectYear('Year 2')" id="btn-y2">🎓 Year 2</button>
+      </div>
+    </div>
+
+    <!-- CUSTOM SETUP PANEL -->
+    <div class="select-panel" id="panel-custom" style="display:none">
+      <h2 id="label-custom-setup">⚙️ CUSTOM SETUP</h2>
+
+      <!-- Step A: module count -->
+      <div class="custom-row" id="custom-row-count">
+        <label class="custom-label" id="lbl-mod-count">How many modules?</label>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div class="custom-stepper">
+            <button class="stepper-btn" onclick="changeModCount(-1)">−</button>
+            <span class="stepper-val" id="mod-count-val">6</span>
+            <button class="stepper-btn" onclick="changeModCount(1)">+</button>
+          </div>
+          <input class="stepper-direct" type="number" id="mod-count-input" min="1" max="12" value="6"
+            oninput="onModCountInput(this.value)" title="Type a number (1–12)">
+        </div>
+      </div>
+
+      <!-- Step B: how many have TD/TP -->
+      <div class="custom-row" id="custom-row-td">
+        <label class="custom-label" id="lbl-td-count">How many have TD / TP?</label>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div class="custom-stepper">
+            <button class="stepper-btn" onclick="changeTdCount(-1)">−</button>
+            <span class="stepper-val" id="td-count-val">4</span>
+            <button class="stepper-btn" onclick="changeTdCount(1)">+</button>
+          </div>
+          <input class="stepper-direct" type="number" id="td-count-input" min="0" max="12" value="4"
+            oninput="onTdCountInput(this.value)" title="Type a number">
+        </div>
+      </div>
+
+      <!-- Step C: TD weight -->
+      <div class="custom-row" id="custom-row-rate">
+        <label class="custom-label" id="lbl-td-rate">TD / TP weight (exam = rest)</label>
+        <div class="rate-pills" id="rate-pills">
+          <button class="rate-pill selected" data-rate="0.4" onclick="selectRate(this)">40 / 60</button>
+          <button class="rate-pill" data-rate="0.5" onclick="selectRate(this)">50 / 50</button>
+          <button class="rate-pill" data-rate="0.3" onclick="selectRate(this)">30 / 70</button>
+          <button class="rate-pill" data-rate="0.25" onclick="selectRate(this)">25 / 75</button>
+          <button class="rate-pill custom-rate-pill" data-rate="custom" onclick="selectRate(this)" id="custom-rate-pill">✎ Custom</button>
+        </div>
+        <div class="custom-rate-input-row" id="custom-rate-row" style="display:none">
+          <input class="score-input" type="number" id="custom-td-pct" min="1" max="99" step="1" placeholder="TD %" style="width:80px;font-size:14px;">
+          <span style="color:var(--text-secondary);font-size:14px;">% TD → exam gets the rest</span>
+        </div>
+      </div>
+
+      <!-- Build button -->
+      <button class="calc-btn" onclick="buildCustomGrid()" id="btn-build-custom" style="margin-top:8px;background:linear-gradient(135deg,#e6a817,#ff6d00);">
+        ⚡ <span id="lbl-build-btn">Build Module Grid</span>
+      </button>
+    </div>
+
+    <div class="select-panel" id="panel-field" style="display:none">
+      <h2 id="label-choose-field">🔬 CHOOSE FIELD</h2>
+      <div class="btn-group">
+        <button class="choice-btn" onclick="selectField('SB')" id="btn-sb">🧬 SB — Biological Sciences</button>
+        <button class="choice-btn" onclick="selectField('Biotech')" id="btn-biotech">🧪 Biotech</button>
+        <button class="choice-btn" onclick="selectField('Ecology')" id="btn-ecology">🌿 Ecology</button>
+      </div>
+    </div>
+
+    <div class="select-panel" id="panel-semester" style="display:none">
+      <h2 id="label-choose-sem">📚 CHOOSE SEMESTER</h2>
+      <div class="btn-group" id="semester-btns"></div>
+    </div>
+
+    <div class="form-panel" id="form-panel" style="display:none">
+      <div class="form-header">
+        <div class="form-title" id="form-title-text">ENTER YOUR SCORES</div>
+        <button class="reset-btn" onclick="resetAll()" id="btn-reset">↺ Reset</button>
+      </div>
+      <div class="modules-grid" id="modules-grid"></div>
+      <div style="margin-top:16px;">
+        <button class="calc-btn" onclick="calculate()" id="btn-calculate">⚡ CALCULATE AVERAGE</button>
+      </div>
+    </div>
+
+    <div id="results-area"></div>
+
+  </div><!-- end section-calculator -->
+
+  <!-- ============ CREDITS & CONTACT SECTION ============ -->
+  <div class="section" id="section-credits">
+
+    <!-- HERO -->
+    <div class="credits-hero">
+      <div class="credits-hero-glow"></div>
+      <div class="credits-avatar">👨‍💻</div>
+      <div class="credits-name">Mohamed</div>
+      <div class="credits-studio">MLNKA STUDIO</div>
+      <div class="credits-tagline" id="credits-tagline">
+        Developer & designer building useful tools for students — at prices that won't break your budget.
+      </div>
+      <div class="credits-divider"></div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;position:relative;">
+        <span style="background:rgba(0,229,255,0.08);border:1px solid rgba(0,229,255,0.2);color:var(--accent-cyan);padding:6px 14px;border-radius:20px;font-size:12px;font-weight:700;font-family:'Orbitron',monospace;letter-spacing:1px;">WEB APPS</span>
+        <span style="background:rgba(124,77,255,0.08);border:1px solid rgba(124,77,255,0.2);color:var(--accent-violet);padding:6px 14px;border-radius:20px;font-size:12px;font-weight:700;font-family:'Orbitron',monospace;letter-spacing:1px;">TOOLS</span>
+        <span style="background:rgba(0,230,118,0.08);border:1px solid rgba(0,230,118,0.2);color:var(--accent-green);padding:6px 14px;border-radius:20px;font-size:12px;font-weight:700;font-family:'Orbitron',monospace;letter-spacing:1px;">AUTOMATION</span>
+        <span style="background:rgba(255,215,64,0.08);border:1px solid rgba(255,215,64,0.2);color:var(--accent-yellow);padding:6px 14px;border-radius:20px;font-size:12px;font-weight:700;font-family:'Orbitron',monospace;letter-spacing:1px;">DESIGN</span>
+      </div>
+    </div>
+
+    <!-- CTA BANNER -->
+    <div class="cta-banner">
+      <div class="cta-title" id="cta-title">💬 Need something built?</div>
+      <div class="cta-sub" id="cta-sub">Got an idea for an app, a tool, a website, or anything digital? Let's talk — small projects, fast delivery, honest prices.</div>
+      <div class="cta-price-note" id="cta-price-note">💸 Small prices for students & individuals</div><br>
+      <a class="cta-btn" href="https://t.me/Void_Pilgrim" target="_blank" rel="noopener">
+        <span>✈</span> <span id="cta-btn-text">Message on Telegram</span>
+      </a>
+    </div>
+
+    <!-- CONTACT -->
+    <div class="contact-section">
+      <div class="contact-section-title" id="contact-title">REACH OUT</div>
+
+      <a class="contact-card" href="https://t.me/Void_Pilgrim" target="_blank" rel="noopener">
+        <div class="contact-icon telegram">✈</div>
+        <div class="contact-info">
+          <div class="contact-platform">Telegram</div>
+          <div class="contact-handle">@Void_Pilgrim</div>
+          <div class="contact-desc" id="contact-tg-desc">Fastest way to reach me — DM for any project or question</div>
+        </div>
+        <div class="contact-arrow">→</div>
+      </a>
+
+      <!-- Uncomment to add more contacts:
+
+      <br>
+      <a class="contact-card" href="mailto:your@email.com" target="_blank" rel="noopener">
+        <div class="contact-icon email">✉</div>
+        <div class="contact-info">
+          <div class="contact-platform">Email</div>
+          <div class="contact-handle">your@email.com</div>
+          <div class="contact-desc">For formal project proposals</div>
+        </div>
+        <div class="contact-arrow">→</div>
+      </a>
+
+      <br>
+      <a class="contact-card" href="https://github.com/yourusername" target="_blank" rel="noopener">
+        <div class="contact-icon github">⌥</div>
+        <div class="contact-info">
+          <div class="contact-platform">GitHub</div>
+          <div class="contact-handle">@yourusername</div>
+          <div class="contact-desc">Check out open source projects</div>
+        </div>
+        <div class="contact-arrow">→</div>
+      </a>
+
+      <br>
+      <a class="contact-card" href="https://instagram.com/yourusername" target="_blank" rel="noopener">
+        <div class="contact-icon instagram">◈</div>
+        <div class="contact-info">
+          <div class="contact-platform">Instagram</div>
+          <div class="contact-handle">@yourusername</div>
+          <div class="contact-desc">Portfolio & updates</div>
+        </div>
+        <div class="contact-arrow">→</div>
+      </a>
+
+      -->
+    </div>
+
+    <!-- SERVICES -->
+    <div class="contact-section">
+      <div class="contact-section-title" id="services-title">WHAT I DO</div>
+      <div class="services-grid">
+        <div class="service-card">
+          <span class="service-emoji">🌐</span>
+          <div class="service-title" id="svc1-title">WEB APPS</div>
+          <div class="service-desc" id="svc1-desc">Calculators, dashboards, student tools, interactive pages — anything browser-based.</div>
+        </div>
+        <div class="service-card">
+          <span class="service-emoji">🤖</span>
+          <div class="service-title" id="svc2-title">AUTOMATION</div>
+          <div class="service-desc" id="svc2-desc">Scripts, bots, and tools that save you time. Python, JS, Telegram bots.</div>
+        </div>
+        <div class="service-card">
+          <span class="service-emoji">🎨</span>
+          <div class="service-title" id="svc3-title">UI DESIGN</div>
+          <div class="service-desc" id="svc3-desc">Clean, modern interfaces. Dark themes, responsive layouts, custom branding.</div>
+        </div>
+        <div class="service-card">
+          <span class="service-emoji">🛠️</span>
+          <div class="service-title" id="svc4-title">CUSTOM TOOLS</div>
+          <div class="service-desc" id="svc4-desc">Grade calculators, timetable managers, converters — have an idea? Let's build it.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BUILT WITH -->
+    <div class="built-with">
+      <div class="built-with-title" id="built-with-title">THIS APP WAS BUILT WITH</div>
+      <div class="tech-tags">
+        <span class="tech-tag html">HTML5</span>
+        <span class="tech-tag css">CSS3</span>
+        <span class="tech-tag js">JavaScript</span>
+        <span class="tech-tag py">Python</span>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="credits-footer">
+      <span id="credits-footer-text">GradeX v2.0 · 2026 · Made with ❤️ by Mohamed / MLNKA Studio · Free for students</span>
+    </div>
+
+  </div><!-- end section-credits -->
+
+</div>
+
+<button class="scroll-top" id="scroll-top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+//  LANGUAGE SYSTEM
+// ============================================================
+let currentLang = localStorage.getItem('gradex-lang') || 'en';
+
+const T = {
+  en: {
+    appSubtitle:     CREDITS.appSubtitle,
+    chooseFaculty:   '🏛️ CHOOSE FACULTY / MODE',
+    snv:             '🧬 SNV — Natural & Life Sciences',
+    chooseYear:      '📅 CHOOSE YEAR',
+    chooseField:     '🔬 CHOOSE FIELD',
+    chooseSem:       '📚 CHOOSE SEMESTER',
+    year1:           '🎓 Year 1',
+    year2:           '🎓 Year 2',
+    sbFull:          '🧬 SB — Biological Sciences',
+    biotech:         '🧪 Biotech',
+    ecology:         '🌿 Ecology',
+    sem1:            'Semester 1',
+    sem2:            'Semester 2',
+    sem3:            'Semester 3',
+    sem4:            'Semester 4',
+    enterScores:     'ENTER YOUR SCORES',
+    reset:           '↺ Reset',
+    calculate:       '⚡ CALCULATE AVERAGE',
+    tdLabel:         'TD / TP Score',
+    examLabel:       'Exam Score',
+    coeff:           'Coeff',
+    pass:            'PASS',
+    borderline:      'OK',
+    fail:            'FAIL',
+    excellent:       '✦ EXCELLENT',
+    veryGood:        '✓ VERY GOOD',
+    good:            '✓ GOOD',
+    average:         '~ AVERAGE',
+    borderlineS:     '⚠ BORDERLINE',
+    failS:           '✗ FAIL',
+    exportImg:       '📷 Export Image',
+    exportOptions:   'EXPORT OPTIONS',
+    exportNameLabel: '👤 Name / Username',
+    exportNamePh:    'Optional — leave blank to skip',
+    exportInfoLabel: '🎓 Year & Specialty',
+    exportInfoPh:    'e.g. Year 2 · Biochemistry (optional)',
+    toastInvalid:    '❌ Please fill all scores (0–20).',
+    errScore:        'Enter a valid score between 0 and 20',
+  },
+  ar: {
+    appSubtitle:     CREDITS.appSubtitleAr,
+    chooseFaculty:   '🏛️ اختر الكلية / الوضع',
+    snv:             '🧬 SNV — علوم الطبيعة والحياة',
+    chooseYear:      '📅 اختر السنة',
+    chooseField:     '🔬 اختر التخصص',
+    chooseSem:       '📚 اختر الفصل',
+    year1:           '🎓 السنة الأولى',
+    year2:           '🎓 السنة الثانية',
+    sbFull:          '🧬 علوم بيولوجية (SB)',
+    biotech:         '🧪 بيوتكنولوجيا',
+    ecology:         '🌿 إيكولوجيا',
+    sem1:            'الفصل الأول',
+    sem2:            'الفصل الثاني',
+    sem3:            'الفصل الثالث',
+    sem4:            'الفصل الرابع',
+    enterScores:     'أدخل نقاطك',
+    reset:           '↺ إعادة تعيين',
+    calculate:       '⚡ احسب المعدل',
+    tdLabel:         'نقطة TD / TP',
+    examLabel:       'نقطة الامتحان',
+    coeff:           'المعامل',
+    pass:            'ناجح',
+    borderline:      'مقبول',
+    fail:            'راسب',
+    excellent:       '✦ ممتاز',
+    veryGood:        '✓ جيد جداً',
+    good:            '✓ جيد',
+    average:         '~ متوسط',
+    borderlineS:     '⚠ مقبول',
+    failS:           '✗ راسب',
+    exportImg:       '📷 تصدير صورة',
+    exportOptions:   'خيارات التصدير',
+    exportNameLabel: '👤 الاسم / المعرّف',
+    exportNamePh:    'اختياري — اتركه فارغاً للتخطي',
+    exportInfoLabel: '🎓 السنة والتخصص',
+    exportInfoPh:    'مثلاً: السنة 2 · الكيمياء الحيوية (اختياري)',
+    toastInvalid:    '❌ يرجى ملء جميع النقاط (0–20).',
+    errScore:        'أدخل نقطة صالحة بين 0 و20',
+  }
+};
+
+function t(key) { return T[currentLang][key] || T['en'][key] || key; }
+
+function setLang(lang) {
+  currentLang = lang;
+  localStorage.setItem('gradex-lang', lang);
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  if(lang === 'ar') document.body.classList.add('rtl');
+  else document.body.classList.remove('rtl');
+  document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+  document.getElementById('btn-ar').classList.toggle('active', lang === 'ar');
+  applyTranslations();
+  if(currentResults) {
+    const typedExport = snapshotInputs('#results-area');
+    renderResults(currentResults);
+    restoreInputs(typedExport);
+  }
+}
+
+function snapshotInputs(scope = '#modules-grid') {
+  const values = {};
+  document.querySelectorAll(scope + ' input[id]').forEach(el => values[el.id] = el.value);
+  return values;
+}
+
+function restoreInputs(values) {
+  Object.entries(values).forEach(([id, value]) => {
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.value = value;
+    if(el.classList.contains('score-input')) validateInput(el);
+  });
+  updatePreview();
+}
+
+// ============================================================
+//  LIVE PREVIEW (average of the modules completed so far)
+// ============================================================
+function updatePreview() {
+  const bar = document.getElementById('live-preview');
+  let modules = [];
+  if(state.isCustom && builtCustom) {
+    modules = Array.from({ length: builtCustom.mods }, (_, i) => ({
+      ids: (i < builtCustom.tds ? [`cmod_td_${i}`] : []).concat(`cmod_exam_${i}`),
+      rate: builtCustom.rate,
+      coeff: parseInt((document.getElementById(`cmod_coeff_${i}`) || {}).value) || 2,
+    }));
+  } else if(!state.isCustom && state.semester) {
+    modules = (SEMESTER_MODULES[getPathKey()] || []).map(m => ({
+      ids: (m.hasTd ? (m.hasBothTd ? ['td','tp'] : ['td']) : []).concat('exam').map(k => `inp_${m.key}_${k}`),
+      rate: 0.4,
+      coeff: m.coeff,
+    }));
+  }
+
+  let done = 0, sum = 0, coeffs = 0;
+  // for the "mark needed" figures
+  let fixed = 0, weight = 0, allCoeffs = 0, tdMissing = false;
+  let total = 0; // whole semester, empty marks counted as 0
+  const valid = x => !isNaN(x) && x >= 0 && x <= 20;
+  const cards = document.querySelectorAll('#modules-grid .module-card');
+  modules.forEach((m, i) => {
+    const v = m.ids.map(getVal);
+    allCoeffs += m.coeff;
+    const marks = v.map(x => valid(x) ? x : 0);
+    const examMark = marks.pop();
+    total += m.coeff * (marks.length ? (marks.reduce((a,b)=>a+b) / marks.length) * m.rate + examMark * (1 - m.rate) : examMark);
+    const td = v.slice(0, -1);
+    const examEmpty = (document.getElementById(m.ids[m.ids.length - 1]) || {}).value === '';
+    const tdPart = td.length && td.every(valid) ? td.reduce((a,b)=>a+b) / td.length * m.rate : 0;
+    const examWeight = td.length ? 1 - m.rate : 1;
+    showNeededExam(cards[i], td.length && td.every(valid) && examEmpty ? (10 - tdPart) / examWeight : null, tdPart + 20 * examWeight);
+    if(v.some(x => !valid(x))) {
+      if(td.some(x => !valid(x)) || !examEmpty) tdMissing = true;
+      fixed += m.coeff * tdPart;
+      weight += m.coeff * examWeight;
+      return;
+    }
+    const exam = v.pop();
+    const score = v.length ? (v.reduce((a,b)=>a+b) / v.length) * m.rate + exam * (1 - m.rate) : exam;
+    done++; sum += score * m.coeff; coeffs += m.coeff;
+  });
+
+  const ar = currentLang === 'ar';
+  const complete = done > 0 && done === modules.length;
+  const average = allCoeffs ? total / allCoeffs : null;
+  document.getElementById('live-count').textContent = ar
+    ? `${done} من ${modules.length} مواد` : `${done} of ${modules.length} modules`;
+  document.getElementById('live-label').textContent = complete
+    ? (ar ? 'المعدل' : 'Average') : (ar ? 'المعدل (الخانات الفارغة = 0)' : 'Average (empty = 0)');
+  const value = document.getElementById('live-value');
+  value.textContent = average === null ? '—' : formatScore(average);
+  // fail shows only once every module is filled; a pass shows as soon as it is secured
+  const passed = average !== null && toShownScore(average) >= 10;
+  value.className = complete || passed ? getScoreClass(average) : '';
+  document.getElementById('live-status').textContent = complete || passed ? getBadgeLabel(average) : '';
+
+  // same exam mark in every remaining module that would give a semester average of 10
+  let message = '';
+  if(!complete && weight) {
+    const need = (10 * allCoeffs - sum - fixed) / weight;
+    if(tdMissing) message = ar ? 'أدخل كل علامات TD / TP لمعرفة العلامة المطلوبة'
+      : 'Enter all TD / TP marks to see the exam mark you need';
+    else if(need <= 0) message = ar ? 'معدل 10 مضمون' : 'An average of 10 is already secured';
+    else if(need > 20) message = ar ? 'معدل 10 لم يعد ممكنا' : 'An average of 10 is out of reach';
+    else message = ar ? `تحتاج ${roundUp(need)} في كل امتحان متبقٍ لتحصل على معدل 10`
+      : `You need ${roundUp(need)} in each remaining exam to average 10`;
+  }
+  document.getElementById('live-need').textContent = message;
+  bar.hidden = !modules.length;
+}
+
+function roundUp(x) { return (Math.ceil(x * 100 - 1e-7) / 100).toFixed(2); }
+
+function showNeededExam(card, need, best) {
+  if(!card) return;
+  let hint = card.querySelector('.need-hint');
+  if(!hint) { hint = document.createElement('div'); hint.className = 'need-hint'; card.appendChild(hint); }
+  const ar = currentLang === 'ar';
+  if(need === null) hint.textContent = '';
+  else if(need <= 0) hint.textContent = ar ? 'المادة ناجحة مهما كانت علامة الامتحان' : 'Module passed whatever your exam mark';
+  else if(need > 20) hint.textContent = ar ? `لا يمكن بلوغ 10، الحد الأقصى ${formatScore(best)}` : `Can't reach 10 here, maximum ${formatScore(best)}`;
+  else hint.textContent = ar ? `تحتاج ${roundUp(need)} في الامتحان لتحصل على 10` : `Need ${roundUp(need)} in the exam to get 10`;
+}
+
+function applyTranslations() {
+  document.getElementById('app-subtitle-header').textContent = t('appSubtitle');
+  document.getElementById('label-choose-faculty').textContent = t('chooseFaculty');
+  document.getElementById('label-choose-year').textContent   = t('chooseYear');
+  document.getElementById('label-choose-field').textContent  = t('chooseField');
+  document.getElementById('label-choose-sem').textContent    = t('chooseSem');
+  document.getElementById('btn-snv').textContent     = t('snv');
+  document.getElementById('btn-y1').textContent      = t('year1');
+  document.getElementById('btn-y2').textContent      = t('year2');
+  document.getElementById('btn-sb').textContent      = t('sbFull');
+  document.getElementById('btn-biotech').textContent = t('biotech');
+  document.getElementById('btn-ecology').textContent = t('ecology');
+  const fTitle = document.getElementById('form-title-text');
+  if(fTitle) fTitle.textContent = t('enterScores');
+  const bReset = document.getElementById('btn-reset');
+  if(bReset) bReset.textContent = t('reset');
+  const bCalc = document.getElementById('btn-calculate');
+  if(bCalc) bCalc.textContent = t('calculate');
+  if(state.year === 'Year 1' || state.field) rebuildSemesterBtns();
+  const typed = snapshotInputs();
+  if(state.semester) buildFormGrid();
+  if(state.isCustom && builtCustom) renderCustomGrid();
+  restoreInputs(typed);
+  applyCreditsTranslations();
+}
+
+// ============================================================
+//  STATE
+// ============================================================
+let state = { faculty: null, year: null, field: null, semester: null, isCustom: false };
+let currentResults = null;
+
+// ============================================================
+//  MODULE DEFINITIONS
+// ============================================================
+const SEMESTER_MODULES = {
+  'Year 1 — Semester 1': [
+    { key:'geo',      labelEn:'Geography',      labelAr:'الجغرافيا',              emoji:'📝', coeff:3, hasTd:true  },
+    { key:'chem',     labelEn:'Chemistry 1',    labelAr:'الكيمياء 1',             emoji:'🧪', coeff:3, hasTd:true  },
+    { key:'math',     labelEn:'Math',           labelAr:'الرياضيات',             emoji:'📐', coeff:2, hasTd:true  },
+    { key:'biocell',  labelEn:'BioCell',        labelAr:'بيولوجيا الخلية',       emoji:'🔬', coeff:4, hasTd:true  },
+    { key:'tce1',     labelEn:'TCE 1',          labelAr:'TCE 1',                  emoji:'⚙️', coeff:2, hasTd:false },
+    { key:'mtt1',     labelEn:'MTT 1',          labelAr:'MTT 1',                  emoji:'📊', coeff:2, hasTd:false },
+    { key:'husb',     labelEn:'HUSB',           labelAr:'HUSB',                   emoji:'🌐', coeff:1, hasTd:false },
+  ],
+  'Year 1 — Semester 2': [
+    { key:'bio_an',   labelEn:'Biologie Animale',  labelAr:'بيولوجيا حيوانية',  emoji:'🐾', coeff:3, hasTd:true  },
+    { key:'bio_veg',  labelEn:'Biologie Végétale', labelAr:'بيولوجيا نباتية',   emoji:'🌿', coeff:3, hasTd:true  },
+    { key:'physics',  labelEn:'Physics',           labelAr:'الفيزياء',           emoji:'⚡', coeff:3, hasTd:true  },
+    { key:'chem2',    labelEn:'Chemistry 2',       labelAr:'الكيمياء 2',         emoji:'🧪', coeff:3, hasTd:true, hasBothTd:true },
+    { key:'tce2',     labelEn:'TCE 2',             labelAr:'TCE 2',               emoji:'⚙️', coeff:2, hasTd:false },
+    { key:'svise',    labelEn:'SVISE',             labelAr:'SVISE',               emoji:'🧠', coeff:2, hasTd:false },
+    { key:'mtt2',     labelEn:'MTT 2',             labelAr:'MTT 2',               emoji:'📊', coeff:1, hasTd:false },
+  ],
+  'Year 2 SB — Semester 3': [
+    { key:'biochem',  labelEn:'Biochemistry',  labelAr:'الكيمياء الحيوية',     emoji:'🧬', coeff:3, hasTd:true  },
+    { key:'biophys',  labelEn:'Biophysics',    labelAr:'الفيزياء الحيوية',     emoji:'⚛️', coeff:3, hasTd:true  },
+    { key:'genetics', labelEn:'Genetics',      labelAr:'الوراثة',              emoji:'🧬', coeff:3, hasTd:true  },
+    { key:'zoology',  labelEn:'Zoology',       labelAr:'علم الحيوان',          emoji:'🐠', coeff:3, hasTd:true  },
+    { key:'tce3',     labelEn:'TCE 3',         labelAr:'TCE 3',                 emoji:'⚙️', coeff:2, hasTd:false },
+    { key:'edd',      labelEn:'EDD',           labelAr:'EDD',                   emoji:'📚', coeff:2, hasTd:false },
+    { key:'ethics',   labelEn:'Ethics',        labelAr:'الأخلاق',              emoji:'🤝', coeff:1, hasTd:false },
+  ],
+  'Year 2 Biotech — Semester 3': [
+    { key:'biochem',       labelEn:'Biochemistry',  labelAr:'الكيمياء الحيوية',  emoji:'🧬', coeff:3, hasTd:true  },
+    { key:'biophys',       labelEn:'Biophysics',    labelAr:'الفيزياء الحيوية',  emoji:'⚛️', coeff:3, hasTd:true  },
+    { key:'genetics',      labelEn:'Genetics',      labelAr:'الوراثة',            emoji:'🧬', coeff:3, hasTd:true  },
+    { key:'biotech_intro', labelEn:'Biotech Intro', labelAr:'مدخل البيوتكنولوجيا',emoji:'🧪', coeff:3, hasTd:true  },
+    { key:'tce3',          labelEn:'TCE 3',         labelAr:'TCE 3',               emoji:'⚙️', coeff:2, hasTd:false },
+    { key:'edd',           labelEn:'EDD',           labelAr:'EDD',                 emoji:'📚', coeff:2, hasTd:false },
+    { key:'ethics',        labelEn:'Ethics',        labelAr:'الأخلاق',            emoji:'🤝', coeff:1, hasTd:false },
+  ],
+  'Year 2 Ecology — Semester 3': [
+    { key:'plant_physio', labelEn:'Plant Physiology', labelAr:'فسيولوجيا النبات', emoji:'🌿', coeff:2, hasTd:true  },
+    { key:'biophys',      labelEn:'Biophysics',       labelAr:'الفيزياء الحيوية', emoji:'⚛️', coeff:3, hasTd:true  },
+    { key:'genetics',     labelEn:'Genetics',         labelAr:'الوراثة',          emoji:'🧬', coeff:3, hasTd:true  },
+    { key:'zoology',      labelEn:'Zoology',          labelAr:'علم الحيوان',      emoji:'🐠', coeff:3, hasTd:true  },
+    { key:'tce3',         labelEn:'TCE 3',            labelAr:'TCE 3',             emoji:'⚙️', coeff:2, hasTd:false },
+    { key:'edd',          labelEn:'EDD',              labelAr:'EDD',               emoji:'📚', coeff:3, hasTd:true  },
+    { key:'ethics',       labelEn:'Ethics',           labelAr:'الأخلاق',          emoji:'🤝', coeff:1, hasTd:false },
+  ],
+  'Year 2 SB — Semester 4': [
+    { key:'microbio',  labelEn:'Microbiology',   labelAr:'علم الجراثيم',       emoji:'🧫', coeff:4, hasTd:true  },
+    { key:'botany',    labelEn:'Botany',          labelAr:'علم النبات',         emoji:'🌱', coeff:3, hasTd:true  },
+    { key:'biostat',   labelEn:'Biostatistics',   labelAr:'الإحصاء الحيوي',    emoji:'📊', coeff:3, hasTd:true  },
+    { key:'immuno',    labelEn:'Immunology',      labelAr:'المناعة',            emoji:'🛡️', coeff:2, hasTd:true  },
+    { key:'eco',       labelEn:'Ecology',         labelAr:'البيئة',             emoji:'🌍', coeff:2, hasTd:true  },
+    { key:'mstev',     labelEn:'Mstev',           labelAr:'Mstev',              emoji:'🧪', coeff:2, hasTd:false },
+    { key:'info',      labelEn:'Informatics',     labelAr:'الإعلام الآلي',     emoji:'💻', coeff:1, hasTd:false },
+  ],
+  'Year 2 Biotech — Semester 4': [
+    { key:'microbio',    labelEn:'Microbiology',   labelAr:'علم الجراثيم',           emoji:'🧫', coeff:4, hasTd:true  },
+    { key:'biotech_apps',labelEn:'Biotech Apps',   labelAr:'تطبيقات البيوتكنولوجيا', emoji:'🧬', coeff:3, hasTd:true  },
+    { key:'biostat',     labelEn:'Biostatistics',  labelAr:'الإحصاء الحيوي',        emoji:'📊', coeff:3, hasTd:true  },
+    { key:'immuno',      labelEn:'Immunology',     labelAr:'المناعة',                emoji:'🛡️', coeff:2, hasTd:true  },
+    { key:'eco',         labelEn:'Ecology',        labelAr:'البيئة',                 emoji:'🌍', coeff:2, hasTd:true  },
+    { key:'mstev',       labelEn:'Mstev',          labelAr:'Mstev',                  emoji:'🧪', coeff:2, hasTd:false },
+    { key:'info',        labelEn:'Informatics',    labelAr:'الإعلام الآلي',         emoji:'💻', coeff:1, hasTd:false },
+  ],
+  'Year 2 Ecology — Semester 4': [
+    { key:'microbio',  labelEn:'Microbiology',   labelAr:'علم الجراثيم',       emoji:'🧫', coeff:4, hasTd:true  },
+    { key:'botany',    labelEn:'Botany',          labelAr:'علم النبات',         emoji:'🌱', coeff:3, hasTd:true  },
+    { key:'biostat',   labelEn:'Biostatistics',   labelAr:'الإحصاء الحيوي',    emoji:'📊', coeff:3, hasTd:true  },
+    { key:'pedology',  labelEn:'Pedology',        labelAr:'علم التربة',        emoji:'🗺️', coeff:2, hasTd:true  },
+    { key:'eco',       labelEn:'Ecology',         labelAr:'البيئة',             emoji:'🌍', coeff:2, hasTd:true  },
+    { key:'mstev',     labelEn:'Mstev',           labelAr:'Mstev',              emoji:'🧪', coeff:2, hasTd:false },
+    { key:'info',      labelEn:'Informatics',     labelAr:'الإعلام الآلي',     emoji:'💻', coeff:1, hasTd:false },
+  ],
+};
+
+// ============================================================
+//  SELECTION LOGIC
+// ============================================================
+function selectFaculty(faculty) {
+  state.faculty = faculty;
+  state.year    = null;
+  state.field   = null;
+  state.semester= null;
+  state.isCustom = (faculty === 'Custom');
+
+  document.querySelectorAll('#panel-faculty .choice-btn').forEach(b => b.classList.remove('selected'));
+  event.target.classList.add('selected');
+  updateStepDot(1, 'done');
+  updateStepDot(2, 'active');
+
+  // Hide all downstream panels
+  document.getElementById('panel-year').style.display     = 'none';
+  document.getElementById('panel-field').style.display    = 'none';
+  document.getElementById('panel-semester').style.display = 'none';
+  document.getElementById('panel-custom').style.display   = 'none';
+  document.getElementById('form-panel').style.display     = 'none';
+  document.getElementById('results-area').innerHTML       = '';
+  currentResults = null;
+  builtCustom = null;
+  customDraft = {};
+  document.getElementById('modules-grid').innerHTML = '';
+
+  if(faculty === 'Custom') {
+    document.getElementById('panel-custom').style.display = 'block';
+    applyCustomTranslations();
+  } else {
+    // SNV (or future faculties) → show year selection
+    document.getElementById('panel-year').style.display = 'block';
+  }
+}
+
+function selectYear(year) {
+  state.year = year;
+  state.field = null;
+  state.semester = null;
+
+  document.querySelectorAll('#panel-year .choice-btn').forEach(b => b.classList.remove('selected'));
+  event.target.classList.add('selected');
+  updateStepDot(2, 'done');
+  updateStepDot(3, 'active');
+
+  document.getElementById('panel-field').style.display    = 'none';
+  document.getElementById('panel-semester').style.display = 'none';
+  document.getElementById('form-panel').style.display     = 'none';
+  document.getElementById('results-area').innerHTML       = '';
+  currentResults = null;
+
+  if(year === 'Year 1') {
+    document.getElementById('panel-semester').style.display = 'block';
+    state.field = '—';
+    rebuildSemesterBtns(['Semester 1','Semester 2']);
+  } else {
+    document.getElementById('panel-field').style.display = 'block';
+  }
+}
+
+function selectField(field) {
+  state.field = field;
+  state.semester = null;
+  document.querySelectorAll('#panel-field .choice-btn').forEach(b => b.classList.remove('selected'));
+  event.target.classList.add('selected');
+  updateStepDot(3, 'done');
+  updateStepDot(4, 'active');
+  document.getElementById('panel-semester').style.display = 'block';
+  rebuildSemesterBtns(['Semester 3','Semester 4']);
+  document.getElementById('form-panel').style.display = 'none';
+  document.getElementById('results-area').innerHTML = '';
+  currentResults = null;
+}
+
+function rebuildSemesterBtns(sems) {
+  sems = sems || (state.year === 'Year 1' ? ['Semester 1','Semester 2'] : ['Semester 3','Semester 4']);
+  const container = document.getElementById('semester-btns');
+  const semLabels = {
+    'Semester 1': t('sem1'), 'Semester 2': t('sem2'),
+    'Semester 3': t('sem3'), 'Semester 4': t('sem4'),
+  };
+  container.innerHTML = sems.map(s =>
+    `<button class="choice-btn${state.semester===s?' selected':''}" onclick="selectSemester('${s}')">${semLabels[s]}</button>`
+  ).join('');
+}
+
+function selectSemester(sem) {
+  state.semester = sem;
+  document.querySelectorAll('#semester-btns .choice-btn').forEach(b => b.classList.remove('selected'));
+  event.target.classList.add('selected');
+  updateStepDot(4, 'done');
+  updateStepDot(5, 'active');
+  document.getElementById('form-panel').style.display = 'block';
+  document.getElementById('results-area').innerHTML = '';
+  currentResults = null;
+  buildFormGrid();
+  setTimeout(()=>{ document.getElementById('form-panel').scrollIntoView({behavior:'smooth',block:'start'}); },100);
+}
+
+function getPathKey() {
+  if(state.year === 'Year 1') return `Year 1 — ${state.semester}`;
+  return `Year 2 ${state.field} — ${state.semester}`;
+}
+
+// ============================================================
+//  CUSTOM MODE STATE & FUNCTIONS
+// ============================================================
+let customModCount = 6;
+let customTdCount  = 4;
+let customTdRate   = 0.4; // TD weight (exam = 1 - this)
+let builtCustom    = null; // settings of the grid currently on screen
+let customDraft    = {};   // typed values, kept while the grid is rebuilt
+
+// Rebuild an existing custom grid after a setting changes, keeping typed values
+function refreshCustomGrid() {
+  if(!state.isCustom || !builtCustom) return;
+  Object.assign(customDraft, snapshotInputs());
+  builtCustom = { mods: customModCount, tds: customTdCount, rate: customTdRate };
+  renderCustomGrid();
+  restoreInputs(customDraft);
+  document.getElementById('results-area').innerHTML = '';
+  currentResults = null;
+}
+
+function changeModCount(delta) {
+  customModCount = Math.min(12, Math.max(1, customModCount + delta));
+  // TD count can't exceed module count
+  if(customTdCount > customModCount) {
+    customTdCount = customModCount;
+    document.getElementById('td-count-val').textContent = customTdCount;
+  }
+  document.getElementById('mod-count-val').textContent = customModCount;
+  // also allow direct input
+  const inp = document.getElementById('mod-count-input');
+  if(inp) inp.value = customModCount;
+  refreshCustomGrid();
+}
+
+function changeTdCount(delta) {
+  customTdCount = Math.min(customModCount, Math.max(0, customTdCount + delta));
+  document.getElementById('td-count-val').textContent = customTdCount;
+  const inp = document.getElementById('td-count-input');
+  if(inp) inp.value = customTdCount;
+  refreshCustomGrid();
+}
+
+function onModCountInput(val) {
+  const n = parseInt(val);
+  if(!isNaN(n) && n >= 1 && n <= 12) {
+    customModCount = n;
+    if(customTdCount > customModCount) {
+      customTdCount = customModCount;
+      document.getElementById('td-count-val').textContent = customTdCount;
+      const ti = document.getElementById('td-count-input');
+      if(ti) ti.value = customTdCount;
+    }
+    document.getElementById('mod-count-val').textContent = customModCount;
+    refreshCustomGrid();
+  }
+}
+
+function onTdCountInput(val) {
+  const n = parseInt(val);
+  if(!isNaN(n) && n >= 0 && n <= customModCount) {
+    customTdCount = n;
+    document.getElementById('td-count-val').textContent = customTdCount;
+    refreshCustomGrid();
+  }
+}
+
+function selectRate(btn) {
+  document.querySelectorAll('.rate-pill').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  const val = btn.dataset.rate;
+  if(val === 'custom') {
+    document.getElementById('custom-rate-row').style.display = 'flex';
+  } else {
+    document.getElementById('custom-rate-row').style.display = 'none';
+    customTdRate = parseFloat(val);
+    refreshCustomGrid();
+  }
+}
+
+function applyCustomRate() {
+  const pct = parseFloat(document.getElementById('custom-td-pct').value);
+  if(isNaN(pct) || pct < 1 || pct > 99) { showToast('❌ Enter TD % between 1 and 99', 'error'); return; }
+  customTdRate = pct / 100;
+  refreshCustomGrid();
+  showToast(`✅ TD weight set to ${pct}% / Exam ${100-pct}%`, 'success');
+}
+
+const EMOJIS = ['📘','📗','📙','📕','🔬','🧪','⚛️','📐','💻','🌍','🧫','🧬'];
+
+function buildCustomGrid() {
+  // Read custom rate if custom pill selected
+  const customPill = document.querySelector('.rate-pill.custom-rate-pill.selected');
+  if(customPill) {
+    const pct = parseFloat(document.getElementById('custom-td-pct').value);
+    if(isNaN(pct) || pct < 1 || pct > 99) { showToast('❌ Set a valid TD % first', 'error'); return; }
+    customTdRate = pct / 100;
+  }
+
+  updateStepDot(2, 'done');
+  updateStepDot(3, 'active');
+  updateStepDot(4, 'active');
+
+  Object.assign(customDraft, snapshotInputs('#modules-grid'));
+  builtCustom = { mods: customModCount, tds: customTdCount, rate: customTdRate };
+  renderCustomGrid();
+  restoreInputs(customDraft);
+  document.getElementById('form-panel').style.display = 'block';
+  document.getElementById('results-area').innerHTML = '';
+  currentResults = null;
+  setTimeout(()=>{ document.getElementById('form-panel').scrollIntoView({behavior:'smooth',block:'start'}); },100);
+}
+
+function renderCustomGrid() {
+  const { mods, tds, rate } = builtCustom;
+  const grid = document.getElementById('modules-grid');
+  const fTitle = document.getElementById('form-title-text');
+  if(fTitle) fTitle.textContent = t('enterScores');
+
+  let cards = '';
+  for(let i = 0; i < mods; i++) {
+    const hasTd = i < tds;
+    const emoji = EMOJIS[i % EMOJIS.length];
+    const tdPct  = Math.round(rate * 100);
+    const exPct  = 100 - tdPct;
+    cards += `<div class="module-card">
+      <div class="module-label">
+        <span class="module-emoji">${emoji}</span>
+        <input class="custom-name-input" type="text" maxlength="30"
+          placeholder="Module ${i+1}" id="cmod_name_${i}"
+          ${currentLang==='ar'?'dir="rtl"':''}>
+        <input class="coeff-input" type="number" min="1" max="9" value="2"
+          id="cmod_coeff_${i}" title="Coefficient">
+      </div>
+      ${hasTd ? `
+      <div style="font-size:10px;color:var(--text-muted);margin-bottom:6px;letter-spacing:1px;">
+        TD ${tdPct}% + EXAM ${exPct}%
+      </div>
+      <div class="inputs-row">
+        <div class="input-group">
+          <label class="input-label">${t('tdLabel')}</label>
+          <input class="score-input" type="number" min="0" max="20" step="0.25"
+            id="cmod_td_${i}" placeholder="0–20"
+            oninput="validateInput(this)" onblur="validateInput(this)">
+        </div>
+        <div class="input-group">
+          <label class="input-label">${t('examLabel')}</label>
+          <input class="score-input" type="number" min="0" max="20" step="0.25"
+            id="cmod_exam_${i}" placeholder="0–20"
+            oninput="validateInput(this)" onblur="validateInput(this)">
+        </div>
+      </div>` : `
+      <div class="inputs-row" style="grid-template-columns:1fr">
+        <div class="input-group">
+          <label class="input-label">${t('examLabel')}</label>
+          <input class="score-input" type="number" min="0" max="20" step="0.25"
+            id="cmod_exam_${i}" placeholder="0–20"
+            oninput="validateInput(this)" onblur="validateInput(this)">
+        </div>
+      </div>`}
+    </div>`;
+  }
+  grid.innerHTML = cards;
+}
+
+function calculateCustom() {
+  if(!builtCustom) return;
+  const { mods, tds, rate } = builtCustom;
+  const moduleScores = [];
+  for(let i = 0; i < mods; i++) {
+    const hasTd = i < tds;
+    const nameEl  = document.getElementById(`cmod_name_${i}`);
+    const coeffEl = document.getElementById(`cmod_coeff_${i}`);
+    const name  = nameEl  ? (nameEl.value.trim()  || `Module ${i+1}`) : `Module ${i+1}`;
+    const coeff = coeffEl ? (parseInt(coeffEl.value) || 2) : 2;
+    const emoji = EMOJIS[i % EMOJIS.length];
+    let score;
+    if(hasTd) {
+      const td   = getVal(`cmod_td_${i}`);
+      const exam = getVal(`cmod_exam_${i}`);
+      if(isNaN(td)||td<0||td>20||isNaN(exam)||exam<0||exam>20) { showToast(t('toastInvalid'),'error'); return; }
+      score = td * rate + exam * (1 - rate);
+    } else {
+      const exam = getVal(`cmod_exam_${i}`);
+      if(isNaN(exam)||exam<0||exam>20) { showToast(t('toastInvalid'),'error'); return; }
+      score = exam;
+    }
+    moduleScores.push({ key:`cmod_${i}`, labelEn: name, labelAr: name, emoji, coeff, hasTd, score });
+  }
+
+  const totalCoeff = moduleScores.reduce((s,m)=>s+m.coeff,0);
+  const overall    = moduleScores.reduce((s,m)=>s+m.score*m.coeff,0) / totalCoeff;
+
+  const tdPct = Math.round(rate*100);
+  const pathKey = `Custom · ${mods} modules · ${tds} TD (${tdPct}/${100-tdPct})`;
+  currentResults = { pathKey, year:'Custom', field: null, semester: null, moduleScores, overall, isCustom: true };
+  updateStepDot(4, 'done');
+  updateStepDot(5, 'active');
+  renderResults(currentResults);
+  setTimeout(()=>{ document.getElementById('results-area').scrollIntoView({behavior:'smooth',block:'start'}); },100);
+}
+
+function applyCustomTranslations() {
+  const isAr = currentLang === 'ar';
+  const lbl = (id, en, ar) => { const el=document.getElementById(id); if(el) el.textContent=isAr?ar:en; };
+  lbl('label-custom-setup', '⚙️ CUSTOM SETUP', '⚙️ إعداد مخصص');
+  lbl('lbl-mod-count',  'How many modules?',         'كم عدد المواد؟');
+  lbl('lbl-td-count',   'How many have TD / TP?',    'كم منها لديها TD / TP؟');
+  lbl('lbl-td-rate',    'TD / TP weight (exam = rest)', 'وزن TD / TP (الامتحان = الباقي)');
+  lbl('lbl-build-btn',  'Build Module Grid',          'بناء شبكة المواد');
+}
+
+// ============================================================
+//  FORM BUILDER
+// ============================================================
+function buildFormGrid() {
+  const pathKey = getPathKey();
+  const modules = SEMESTER_MODULES[pathKey];
+  if(!modules) return;
+  const grid = document.getElementById('modules-grid');
+  const fTitle = document.getElementById('form-title-text');
+  if(fTitle) fTitle.textContent = t('enterScores');
+
+  grid.innerHTML = modules.map(mod => {
+    const label = currentLang === 'ar' ? mod.labelAr : mod.labelEn;
+    const coeffBadge = `<span class="coeff-badge">${t('coeff')} ${mod.coeff}</span>`;
+
+    if(!mod.hasTd) {
+      return `<div class="module-card">
+        <div class="module-label">
+          <span class="module-emoji">${mod.emoji}</span>
+          <span>${label}</span>
+          ${coeffBadge}
+        </div>
+        <div class="inputs-row" style="grid-template-columns:1fr">
+          <div class="input-group">
+            <label class="input-label">${t('examLabel')}</label>
+            <input class="score-input" type="number" min="0" max="20" step="0.25"
+              id="inp_${mod.key}_exam" placeholder="0–20"
+              oninput="validateInput(this)" onblur="validateInput(this)">
+          </div>
+        </div>
+      </div>`;
+    }
+
+    if(mod.hasBothTd) {
+      return `<div class="module-card">
+        <div class="module-label">
+          <span class="module-emoji">${mod.emoji}</span>
+          <span>${label}</span>
+          ${coeffBadge}
+        </div>
+        <div class="inputs-row" style="grid-template-columns:1fr 1fr 1fr">
+          <div class="input-group">
+            <label class="input-label">TD</label>
+            <input class="score-input" type="number" min="0" max="20" step="0.25"
+              id="inp_${mod.key}_td" placeholder="0–20"
+              oninput="validateInput(this)" onblur="validateInput(this)">
+          </div>
+          <div class="input-group">
+            <label class="input-label">TP</label>
+            <input class="score-input" type="number" min="0" max="20" step="0.25"
+              id="inp_${mod.key}_tp" placeholder="0–20"
+              oninput="validateInput(this)" onblur="validateInput(this)">
+          </div>
+          <div class="input-group">
+            <label class="input-label">${t('examLabel')}</label>
+            <input class="score-input" type="number" min="0" max="20" step="0.25"
+              id="inp_${mod.key}_exam" placeholder="0–20"
+              oninput="validateInput(this)" onblur="validateInput(this)">
+          </div>
+        </div>
+      </div>`;
+    }
+
+    return `<div class="module-card">
+      <div class="module-label">
+        <span class="module-emoji">${mod.emoji}</span>
+        <span>${label}</span>
+        ${coeffBadge}
+      </div>
+      <div class="inputs-row">
+        <div class="input-group">
+          <label class="input-label">${t('tdLabel')}</label>
+          <input class="score-input" type="number" min="0" max="20" step="0.25"
+            id="inp_${mod.key}_td" placeholder="0–20"
+            oninput="validateInput(this)" onblur="validateInput(this)">
+        </div>
+        <div class="input-group">
+          <label class="input-label">${t('examLabel')}</label>
+          <input class="score-input" type="number" min="0" max="20" step="0.25"
+            id="inp_${mod.key}_exam" placeholder="0–20"
+            oninput="validateInput(this)" onblur="validateInput(this)">
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  updatePreview();
+}
+
+function validateInput(el) {
+  const v = parseFloat(el.value);
+  if(el.value === '') { el.className = 'score-input'; return; }
+  if(isNaN(v) || v < 0 || v > 20) { el.classList.add('invalid'); el.classList.remove('valid'); }
+  else { el.classList.remove('invalid'); el.classList.add('valid'); }
+}
+
+// ============================================================
+//  CALCULATION
+// ============================================================
+function getVal(id) {
+  const el = document.getElementById(id);
+  return el ? parseFloat(el.value) : NaN;
+}
+
+function calculate() {
+  if(state.isCustom) { calculateCustom(); return; }
+  const pathKey = getPathKey();
+  const modules = SEMESTER_MODULES[pathKey];
+  const moduleScores = [];
+
+  for(const mod of modules) {
+    let score;
+    if(!mod.hasTd) {
+      const exam = getVal(`inp_${mod.key}_exam`);
+      if(isNaN(exam) || exam < 0 || exam > 20) { showToast(t('toastInvalid'),'error'); return; }
+      score = exam;
+    } else if(mod.hasBothTd) {
+      const td = getVal(`inp_${mod.key}_td`);
+      const tp = getVal(`inp_${mod.key}_tp`);
+      const exam = getVal(`inp_${mod.key}_exam`);
+      if([td,tp,exam].some(v => isNaN(v)||v<0||v>20)) { showToast(t('toastInvalid'),'error'); return; }
+      score = ((td+tp)/2)*0.4 + exam*0.6;
+    } else {
+      const td = getVal(`inp_${mod.key}_td`);
+      const exam = getVal(`inp_${mod.key}_exam`);
+      if(isNaN(td)||td<0||td>20||isNaN(exam)||exam<0||exam>20) { showToast(t('toastInvalid'),'error'); return; }
+      score = td*0.4 + exam*0.6;
+    }
+    moduleScores.push({ ...mod, score });
+  }
+
+  const totalCoeff = moduleScores.reduce((s,m)=>s+m.coeff,0);
+  const overall = moduleScores.reduce((s,m)=>s+m.score*m.coeff,0) / totalCoeff;
+
+  currentResults = { pathKey, year: state.year, field: state.field, semester: state.semester, moduleScores, overall };
+  updateStepDot(5, 'done');
+  renderResults(currentResults);
+  setTimeout(()=>{ document.getElementById('results-area').scrollIntoView({behavior:'smooth',block:'start'}); },100);
+}
+
+// ============================================================
+//  HELPERS
+// ============================================================
+// Round to 2 decimals, then judge pass/fail on that same number (9.996 -> 10.00 = pass)
+function toShownScore(s) { return Math.round(s * 100 + 1e-7) / 100; }
+function formatScore(s) { return toShownScore(s).toFixed(2); }
+
+function getScoreClass(s) {
+  s = toShownScore(s);
+  if(s >= 10) return 'pass';
+  if(s >= 8)  return 'warn';
+  return 'fail';
+}
+
+function getStatusLabel(s) {
+  s = toShownScore(s);
+  if(s >= 16) return [t('excellent'),   'status-excellent'];
+  if(s >= 14) return [t('veryGood'),    'status-good'];
+  if(s >= 12) return [t('good'),        'status-good'];
+  if(s >= 10) return [t('average'),     'status-average'];
+  if(s >= 8)  return [t('borderlineS'), 'status-borderline'];
+  return       [t('failS'),             'status-fail'];
+}
+
+function getBadgeLabel(s) {
+  s = toShownScore(s);
+  if(s >= 10) return t('pass');
+  if(s >= 8)  return t('borderline');
+  return t('fail');
+}
+
+// ============================================================
+//  RENDER RESULTS
+// ============================================================
+function renderResults(res) {
+  const [statusLabel, statusClass] = getStatusLabel(res.overall);
+  const overallClass = getScoreClass(res.overall);
+  const displayPath = res.pathKey.replace('—','·');
+
+  const moduleRows = res.moduleScores.map(mod => {
+    const sc = getScoreClass(mod.score);
+    const label = currentLang === 'ar' ? mod.labelAr : mod.labelEn;
+    return `<div class="module-result-row ${sc}">
+      <div class="module-result-name">${mod.emoji} ${label}</div>
+      <div class="module-result-score ${sc}">${formatScore(mod.score)}</div>
+      <div class="module-result-badge ${sc}">${getBadgeLabel(mod.score)}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('results-area').innerHTML = `
+    <div class="results-container" id="result-card-export">
+      <div class="result-card">
+        <div class="result-card-header">
+          <div class="result-path-label">
+            <div class="result-path-text">${displayPath}</div>
+            <div class="result-path-sub">${CREDITS.builtFor}</div>
+          </div>
+          <div class="overall-score-display">
+            <div class="overall-number ${overallClass}">${formatScore(res.overall)}</div>
+            <div class="overall-status ${statusClass}">${statusLabel}</div>
+          </div>
+        </div>
+        <div class="modules-results">${moduleRows}</div>
+        <div class="export-panel">
+          <div class="export-panel-title">${t('exportOptions')}</div>
+          <div class="export-name-row">
+            <span class="export-name-label">${t('exportNameLabel')}</span>
+            <input class="export-name-input" id="export-name-field" type="text" maxlength="40"
+              placeholder="${t('exportNamePh')}" ${currentLang==='ar'?'dir="rtl"':''}>
+          </div>
+          ${res.isCustom ? `
+          <div class="export-name-row" style="margin-top:8px;">
+            <span class="export-name-label">${t('exportInfoLabel')}</span>
+            <input class="export-name-input" id="export-info-field" type="text" maxlength="60"
+              placeholder="${t('exportInfoPh')}" ${currentLang==='ar'?'dir="rtl"':''}>
+          </div>` : ''}
+          <div class="export-actions" style="margin-top:14px;">
+            <button class="export-btn img-btn" onclick="exportImage()">${t('exportImg')}</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ============================================================
+//  EXPORT — IMAGE
+// ============================================================
+function detectNameType(name) {
+  if(!name) return 'none';
+  if(name.startsWith('@')) return 'handle';
+  if(name.startsWith('#')) return 'hashtag';
+  if(/[\u0600-\u06FF\u0750-\u077F]/.test(name)) return 'arabic';
+  if(name === name.toUpperCase() && /[A-Z]{2,}/.test(name)) return 'callsign';
+  return 'plain';
+}
+
+function drawNameOnCanvas(ctx, name, W, y) {
+  if(!name) return 0;
+  const type = detectNameType(name);
+  const H_NAME = 40;
+  const rx=20, ry=y, rw=W-40, rh=H_NAME, rr=7;
+  ctx.fillStyle = 'rgba(0,229,255,0.05)';
+  ctx.beginPath();
+  ctx.moveTo(rx+rr,ry);ctx.lineTo(rx+rw-rr,ry);ctx.arcTo(rx+rw,ry,rx+rw,ry+rr,rr);
+  ctx.lineTo(rx+rw,ry+rh-rr);ctx.arcTo(rx+rw,ry+rh,rx+rw-rr,ry+rh,rr);
+  ctx.lineTo(rx+rr,ry+rh);ctx.arcTo(rx,ry+rh,rx,ry+rh-rr,rr);
+  ctx.lineTo(rx,ry+rr);ctx.arcTo(rx,ry,rx+rr,ry,rr);ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(0,229,255,0.18)'; ctx.lineWidth=1; ctx.stroke();
+  const midY = y + H_NAME/2 + 5;
+  switch(type) {
+    case 'handle':
+      ctx.font = 'bold 12px Orbitron, monospace'; ctx.fillStyle = 'rgba(0,229,255,0.45)';
+      ctx.textAlign = 'left'; ctx.fillText('@', 32, midY);
+      ctx.font = 'bold 15px Orbitron, monospace'; ctx.fillStyle = '#00e5ff';
+      ctx.shadowBlur = 10; ctx.shadowColor = '#00e5ff';
+      ctx.fillText(name.slice(1), 50, midY); ctx.shadowBlur = 0;
+      break;
+    case 'hashtag':
+      ctx.font = 'bold 15px Orbitron, monospace'; ctx.fillStyle = '#b57bee';
+      ctx.shadowBlur = 10; ctx.shadowColor = '#7c4dff';
+      ctx.textAlign = 'left'; ctx.fillText(name, 32, midY); ctx.shadowBlur = 0;
+      break;
+    case 'arabic':
+      ctx.font = '600 16px serif'; ctx.fillStyle = '#ffd740';
+      ctx.textAlign = 'right'; ctx.fillText(name, W-32, midY);
+      break;
+    case 'callsign':
+      ctx.font = 'bold 13px Orbitron, monospace'; ctx.fillStyle = '#00e676';
+      ctx.shadowBlur = 8; ctx.shadowColor = '#00e676';
+      ctx.textAlign = 'center'; ctx.fillText(name.split('').join(' '), W/2, midY); ctx.shadowBlur = 0;
+      break;
+    default:
+      ctx.font = '600 15px Rajdhani, sans-serif'; ctx.fillStyle = '#e0f4ff';
+      ctx.textAlign = 'left'; ctx.fillText('✦  ' + name, 32, midY);
+  }
+  ctx.textAlign = 'left';
+  return H_NAME + 8;
+}
+
+function getExportName() {
+  const el = document.getElementById('export-name-field');
+  return el ? el.value.trim() : '';
+}
+
+function getExportInfo() {
+  const el = document.getElementById('export-info-field');
+  return el ? el.value.trim() : '';
+}
+
+function exportImage() {
+  if(!currentResults) return;
+  const res = currentResults;
+  const exportName = getExportName();
+  const exportInfo = getExportInfo();
+  const canvas = document.getElementById('export-canvas');
+  const W = 700, ROW = 44;
+  const NAME_H = exportName ? 48 : 0;
+  const INFO_H = exportInfo ? 28 : 0;
+  const HEADER = 155 + NAME_H + INFO_H;
+  const H = HEADER + res.moduleScores.length * ROW + 60;
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  ctx.direction = 'ltr'; // don't inherit the page's right-to-left layout
+
+  // Background + grid
+  ctx.fillStyle = '#030810'; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle = 'rgba(0,229,255,0.04)'; ctx.lineWidth=1;
+  for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y2=0;y2<H;y2+=40){ctx.beginPath();ctx.moveTo(0,y2);ctx.lineTo(W,y2);ctx.stroke();}
+
+  const grad=ctx.createLinearGradient(0,0,W,0);
+  grad.addColorStop(0,'rgba(41,121,255,0.15)'); grad.addColorStop(1,'rgba(124,77,255,0.12)');
+  ctx.fillStyle=grad; ctx.fillRect(0,0,W,HEADER);
+  ctx.strokeStyle='rgba(0,229,255,0.2)'; ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(0,HEADER);ctx.lineTo(W,HEADER);ctx.stroke();
+
+  ctx.font='bold 26px Orbitron,monospace'; ctx.fillStyle='#00e5ff'; ctx.textAlign='left';
+  ctx.shadowBlur=14; ctx.shadowColor='#00e5ff'; ctx.fillText('GradeX',26,42); ctx.shadowBlur=0;
+  ctx.font='600 13px Rajdhani,sans-serif'; ctx.fillStyle='#7fb3d3';
+  ctx.fillText(res.pathKey.replace('—','·'),26,61);
+  ctx.font='11px Rajdhani,sans-serif'; ctx.fillStyle='#3a6080';
+  ctx.fillText(CREDITS.builtFor,26,77);
+
+  const [statusLabel]=getStatusLabel(res.overall);
+  const sc=getScoreClass(res.overall);
+  const scoreClr=sc==='pass'?'#00e676':sc==='warn'?'#ffd740':'#ff1744';
+  ctx.textAlign='right'; ctx.font='bold 56px Orbitron,monospace'; ctx.fillStyle=scoreClr;
+  ctx.shadowBlur=20; ctx.shadowColor=scoreClr; ctx.fillText(formatScore(res.overall),W-26,66); ctx.shadowBlur=0;
+  ctx.font='bold 13px Rajdhani,sans-serif'; ctx.fillStyle=scoreClr; ctx.fillText(statusLabel,W-26,85);
+  ctx.textAlign='left';
+
+  let nextY = 96;
+  if(exportName) { drawNameOnCanvas(ctx, exportName, W, nextY); nextY += NAME_H; }
+  if(exportInfo) {
+    ctx.font='600 12px Rajdhani,sans-serif'; ctx.fillStyle='#ffd740'; ctx.textAlign='center';
+    ctx.fillText('🎓 ' + exportInfo, W/2, nextY + 18);
+    ctx.textAlign='left';
+  }
+
+  res.moduleScores.forEach((mod,i)=>{
+    const y=HEADER+i*ROW; const cls=getScoreClass(mod.score);
+    ctx.fillStyle=i%2===0?'rgba(12,30,56,0.85)':'rgba(9,22,40,0.85)'; ctx.fillRect(0,y,W,ROW);
+    const bc=cls==='pass'?'#00e676':cls==='warn'?'#ffd740':'#ff1744';
+    ctx.fillStyle=bc; ctx.fillRect(0,y+7,3,ROW-14);
+    ctx.font='600 14px Rajdhani,sans-serif'; ctx.fillStyle='#e0f4ff'; ctx.textAlign='left';
+    const rtl = currentLang === 'ar';
+    if(rtl) {
+      ctx.direction='rtl'; ctx.textAlign='right';
+      ctx.fillText(mod.emoji+' '+mod.labelAr,W-16,y+ROW/2+5);
+      ctx.direction='ltr';
+    } else {
+      ctx.fillText(mod.emoji+' '+mod.labelEn,16,y+ROW/2+5);
+    }
+    ctx.font='bold 16px Orbitron,monospace'; ctx.fillStyle=bc; ctx.textAlign=rtl?'left':'right';
+    ctx.fillText(formatScore(mod.score),rtl?86:W-74,y+ROW/2+5);
+    ctx.font='600 11px Rajdhani,sans-serif'; ctx.fillStyle=bc;
+    ctx.fillText(getBadgeLabel(mod.score),rtl?14:W-14,y+ROW/2+5); ctx.textAlign='left';
+    ctx.strokeStyle='rgba(0,229,255,0.04)'; ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(0,y+ROW);ctx.lineTo(W,y+ROW);ctx.stroke();
+  });
+
+  ctx.fillStyle='#7fb3d3'; ctx.font='600 11px Rajdhani,sans-serif'; ctx.textAlign='center';
+  ctx.fillText(`${CREDITS.appName} v${CREDITS.version} · ${CREDITS.year} · ${CREDITS.author} · t.me/Void_Pilgrim`,W/2,H-16);
+
+  canvas.style.display='block';
+  canvas.toBlob(blob=>{
+    canvas.style.display='none';
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;
+    a.download=exportName?`GradeX_${exportName.replace(/[\s@#]+/g,'_').replace(/^_+/,'')}.png`:'GradeX_Result.png';
+    a.click(); URL.revokeObjectURL(url);
+  });
+  showToast('📷 Image exported!','success');
+}
+
+
+// ============================================================
+//  UI HELPERS
+// ============================================================
+function switchTab(tab) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById(`section-${tab}`).classList.add('active');
+  document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+  applyCreditsTranslations();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function applyCreditsTranslations() {
+  const isAr = currentLang === 'ar';
+  // Tab labels
+  document.getElementById('tab-calculator').textContent = isAr ? '🧮 الحاسبة' : '🧮 Calculator';
+  document.getElementById('tab-credits').textContent    = isAr ? '✦ حول & تواصل' : '✦ About & Contact';
+  // Credits page text
+  const tagline = document.getElementById('credits-tagline');
+  if(tagline) tagline.textContent = isAr
+    ? 'مطور ومصمم يبني أدوات مفيدة للطلاب — بأسعار لن تثقل كاهلك.'
+    : 'Developer & designer building useful tools for students — at prices that won\'t break your budget.';
+  const ctaTitle = document.getElementById('cta-title');
+  if(ctaTitle) ctaTitle.textContent = isAr ? '💬 تريد بناء شيء؟' : '💬 Need something built?';
+  const ctaSub = document.getElementById('cta-sub');
+  if(ctaSub) ctaSub.textContent = isAr
+    ? 'عندك فكرة لتطبيق، أداة، موقع، أو أي شيء رقمي؟ تكلم معي — مشاريع صغيرة، تسليم سريع، أسعار صادقة.'
+    : 'Got an idea for an app, a tool, a website, or anything digital? Let\'s talk — small projects, fast delivery, honest prices.';
+  const ctaPrice = document.getElementById('cta-price-note');
+  if(ctaPrice) ctaPrice.textContent = isAr ? '💸 أسعار مناسبة للطلاب والأفراد' : '💸 Small prices for students & individuals';
+  const ctaBtn = document.getElementById('cta-btn-text');
+  if(ctaBtn) ctaBtn.textContent = isAr ? 'تواصل عبر تيليغرام' : 'Message on Telegram';
+  const contactTitle = document.getElementById('contact-title');
+  if(contactTitle) contactTitle.textContent = isAr ? 'تواصل معي' : 'REACH OUT';
+  const tgDesc = document.getElementById('contact-tg-desc');
+  if(tgDesc) tgDesc.textContent = isAr ? 'أسرع طريقة للتواصل — راسلني لأي مشروع أو سؤال' : 'Fastest way to reach me — DM for any project or question';
+  const svcTitle = document.getElementById('services-title');
+  if(svcTitle) svcTitle.textContent = isAr ? 'ماذا أقدم' : 'WHAT I DO';
+  const bwTitle = document.getElementById('built-with-title');
+  if(bwTitle) bwTitle.textContent = isAr ? 'هذا التطبيق بُني بـ' : 'THIS APP WAS BUILT WITH';
+  if(document.getElementById('svc1-title')) {
+    document.getElementById('svc1-title').textContent = isAr ? 'تطبيقات ويب' : 'WEB APPS';
+    document.getElementById('svc1-desc').textContent  = isAr ? 'حاسبات، لوحات تحكم، أدوات للطلاب، صفحات تفاعلية.' : 'Calculators, dashboards, student tools, interactive pages — anything browser-based.';
+    document.getElementById('svc2-title').textContent = isAr ? 'أتمتة' : 'AUTOMATION';
+    document.getElementById('svc2-desc').textContent  = isAr ? 'سكريبتات وبوتات توفر وقتك. Python، JS، بوتات تيليغرام.' : 'Scripts, bots, and tools that save you time. Python, JS, Telegram bots.';
+    document.getElementById('svc3-title').textContent = isAr ? 'تصميم واجهات' : 'UI DESIGN';
+    document.getElementById('svc3-desc').textContent  = isAr ? 'واجهات عصرية وأنيقة. ثيمات داكنة، تصاميم متجاوبة.' : 'Clean, modern interfaces. Dark themes, responsive layouts, custom branding.';
+    document.getElementById('svc4-title').textContent = isAr ? 'أدوات مخصصة' : 'CUSTOM TOOLS';
+    document.getElementById('svc4-desc').textContent  = isAr ? 'حاسبات معدلات، مديري جداول، محولات — عندك فكرة؟ نبنيها.' : 'Grade calculators, timetable managers, converters — have an idea? Let\'s build it.';
+  }
+  const footer = document.getElementById('credits-footer-text');
+  if(footer) footer.textContent = isAr
+    ? 'GradeX v2.0 · 2026 · صُنع بـ❤️ بواسطة Mohamed / MLNKA Studio · مجاني للطلاب'
+    : 'GradeX v2.0 · 2026 · Made with ❤️ by Mohamed / MLNKA Studio · Free for students';
+}
+
+function updateStepDot(n, st) {
+  const dot = document.getElementById(`step-${n}`);
+  const line = document.getElementById(`line-${n}`);
+  dot.className = `step-dot ${st}`;
+  if(line && st==='done') line.classList.add('done');
+}
+
+function resetAll() {
+  state = { faculty: null, year: null, field: null, semester: null, isCustom: false };
+  currentResults = null;
+  builtCustom = null;
+  customDraft = {};
+  document.getElementById('modules-grid').innerHTML = '';
+  document.querySelectorAll('.choice-btn').forEach(b=>b.classList.remove('selected'));
+  document.getElementById('panel-year').style.display     = 'none';
+  document.getElementById('panel-field').style.display    = 'none';
+  document.getElementById('panel-semester').style.display = 'none';
+  document.getElementById('panel-custom').style.display   = 'none';
+  document.getElementById('form-panel').style.display     = 'none';
+  document.getElementById('results-area').innerHTML       = '';
+  for(let i=1;i<=5;i++) {
+    const d=document.getElementById(`step-${i}`);
+    if(d) d.className='step-dot'+(i===1?' active':'');
+    const l=document.getElementById(`line-${i}`);
+    if(l) l.classList.remove('done');
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+let toastTimer;
+function showToast(msg, type='') {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.className = `toast ${type} show`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.classList.remove('show'); }, 3000);
+}
+
+window.addEventListener('scroll', () => {
+  document.getElementById('scroll-top-btn').classList.toggle('visible', window.scrollY > 300);
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  const grid = document.getElementById('modules-grid');
+  grid.insertAdjacentHTML('afterend', `<div id="live-preview" aria-live="polite" hidden>
+    <span id="live-count"></span><span id="live-label"></span><strong id="live-value"></strong><span id="live-status"></span><span id="live-need"></span></div>`);
+  grid.addEventListener('input', updatePreview);
+  setLang(currentLang);
+  applyCreditsTranslations();
+});
+</script>
+</body>
+</html>
