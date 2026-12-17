@@ -1,0 +1,56 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner() {
+      return signedIn() && exists(/databases/$(database)/documents/owners/$(request.auth.uid));
+    }
+    function editor() {
+      return get(/databases/$(database)/documents/editors/$(request.auth.uid)).data;
+    }
+    function isMine(uid) { return signedIn() && request.auth.uid == uid; }
+
+    // Created by hand in the Firebase console only
+    match /owners/{uid} {
+      allow get: if isMine(uid);
+      allow write: if false;
+    }
+
+    // What students see. Only the owner can change it.
+    match /published/{id} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    match /editors/{uid} {
+      allow get: if isMine(uid) || isOwner();
+      allow list, write: if isOwner();
+    }
+
+    match /requests/{uid} {
+      allow get: if isMine(uid) || isOwner();
+      allow list, delete: if isOwner();
+      allow create, update: if isMine(uid)
+        && request.resource.data.keys().hasOnly(['email', 'name', 'note'])
+        && request.resource.data.email == request.auth.token.email;
+    }
+
+    // Changes waiting for approval. An editor can only send their own faculty, year and field.
+    match /submissions/{id} {
+      allow read: if isOwner() || (signedIn() && (resource == null || resource.data.uid == request.auth.uid));
+      allow update, delete: if isOwner();
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create, update: if signedIn()
+        && id == request.auth.uid + '_' + string(request.resource.data.semester)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.faculty == editor().faculty
+        && request.resource.data.year == editor().year
+        && request.resource.data.field == editor().field
+        && request.resource.data.semester is int
+        && request.resource.data.modules is list
+        && request.resource.data.modules.size() > 0
+        && request.resource.data.modules.size() <= 20;
+    }
+  }
+}

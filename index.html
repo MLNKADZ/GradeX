@@ -1472,18 +1472,12 @@ body:has(#live-preview:not([hidden])) #scroll-top-btn { bottom:92px; }
 
     <div class="select-panel" id="panel-faculty">
       <h2 id="label-choose-faculty">🏛️ CHOOSE FACULTY / MODE</h2>
-      <div class="btn-group">
-        <button class="choice-btn" onclick="selectFaculty('SNV')" id="btn-snv">🧬 SNV — Natural &amp; Life Sciences</button>
-        <button class="choice-btn" onclick="selectFaculty('Custom')" id="btn-custom" style="border-color:rgba(255,215,64,0.4);color:var(--accent-yellow);">⚙️ Custom</button>
-      </div>
+      <div class="btn-group" id="faculty-btns"></div>
     </div>
 
     <div class="select-panel" id="panel-year" style="display:none">
       <h2 id="label-choose-year">📅 CHOOSE YEAR</h2>
-      <div class="btn-group">
-        <button class="choice-btn" onclick="selectYear('Year 1')" id="btn-y1">🎓 Year 1</button>
-        <button class="choice-btn" onclick="selectYear('Year 2')" id="btn-y2">🎓 Year 2</button>
-      </div>
+      <div class="btn-group" id="year-btns"></div>
     </div>
 
     <!-- CUSTOM SETUP PANEL -->
@@ -1542,11 +1536,7 @@ body:has(#live-preview:not([hidden])) #scroll-top-btn { bottom:92px; }
 
     <div class="select-panel" id="panel-field" style="display:none">
       <h2 id="label-choose-field">🔬 CHOOSE FIELD</h2>
-      <div class="btn-group">
-        <button class="choice-btn" onclick="selectField('SB')" id="btn-sb">🧬 SB — Biological Sciences</button>
-        <button class="choice-btn" onclick="selectField('Biotech')" id="btn-biotech">🧪 Biotech</button>
-        <button class="choice-btn" onclick="selectField('Ecology')" id="btn-ecology">🌿 Ecology</button>
-      </div>
+      <div class="btn-group" id="field-btns"></div>
     </div>
 
     <div class="select-panel" id="panel-semester" style="display:none">
@@ -1589,6 +1579,8 @@ body:has(#live-preview:not([hidden])) #scroll-top-btn { bottom:92px; }
         <span style="background:rgba(255,215,64,0.08);border:1px solid rgba(255,215,64,0.2);color:var(--accent-yellow);padding:6px 14px;border-radius:20px;font-size:12px;font-weight:700;font-family:'Orbitron',monospace;letter-spacing:1px;">DESIGN</span>
       </div>
     </div>
+
+    <p style="text-align:center;margin:0 0 16px"><a href="editor.html" style="color:var(--text-secondary)">🔑 Editor sign-in</a></p>
 
     <!-- CTA BANNER -->
     <div class="cta-banner">
@@ -1702,6 +1694,8 @@ body:has(#live-preview:not([hidden])) #scroll-top-btn { bottom:92px; }
 <button class="scroll-top" id="scroll-top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
 <div class="toast" id="toast"></div>
 
+<script src="catalog.js"></script>
+<script src="firebase-config.js"></script>
 <script>
 // ============================================================
 //  LANGUAGE SYSTEM
@@ -1717,6 +1711,7 @@ const T = {
     chooseField:     '🔬 CHOOSE FIELD',
     chooseSem:       '📚 CHOOSE SEMESTER',
     year1:           '🎓 Year 1',
+    year: 'Year', semester: 'Semester', custom: '⚙️ Custom', commonCore: '📘 Common core',
     year2:           '🎓 Year 2',
     sbFull:          '🧬 SB — Biological Sciences',
     biotech:         '🧪 Biotech',
@@ -1757,6 +1752,7 @@ const T = {
     chooseField:     '🔬 اختر التخصص',
     chooseSem:       '📚 اختر الفصل',
     year1:           '🎓 السنة الأولى',
+    year: 'السنة', semester: 'السداسي', custom: '⚙️ مخصص', commonCore: '📘 جذع مشترك',
     year2:           '🎓 السنة الثانية',
     sbFull:          '🧬 علوم بيولوجية (SB)',
     biotech:         '🧪 بيوتكنولوجيا',
@@ -1839,9 +1835,9 @@ function updatePreview() {
       coeff: parseInt((document.getElementById(`cmod_coeff_${i}`) || {}).value) || 2,
     }));
   } else if(!state.isCustom && state.semester) {
-    modules = (SEMESTER_MODULES[getPathKey()] || []).map(m => ({
+    modules = currentModules().map(m => ({
       ids: (m.hasTd ? (m.hasBothTd ? ['td','tp'] : ['td']) : []).concat('exam').map(k => `inp_${m.key}_${k}`),
-      rate: 0.4,
+      rate: m.tdWeight,
       coeff: m.coeff,
     }));
   }
@@ -1922,19 +1918,13 @@ function applyTranslations() {
   document.getElementById('label-choose-year').textContent   = t('chooseYear');
   document.getElementById('label-choose-field').textContent  = t('chooseField');
   document.getElementById('label-choose-sem').textContent    = t('chooseSem');
-  document.getElementById('btn-snv').textContent     = t('snv');
-  document.getElementById('btn-y1').textContent      = t('year1');
-  document.getElementById('btn-y2').textContent      = t('year2');
-  document.getElementById('btn-sb').textContent      = t('sbFull');
-  document.getElementById('btn-biotech').textContent = t('biotech');
-  document.getElementById('btn-ecology').textContent = t('ecology');
   const fTitle = document.getElementById('form-title-text');
   if(fTitle) fTitle.textContent = t('enterScores');
   const bReset = document.getElementById('btn-reset');
   if(bReset) bReset.textContent = t('reset');
   const bCalc = document.getElementById('btn-calculate');
   if(bCalc) bCalc.textContent = t('calculate');
-  if(state.year === 'Year 1' || state.field) rebuildSemesterBtns();
+  renderSelectors();
   const typed = snapshotInputs();
   if(state.semester) buildFormGrid();
   if(state.isCustom && builtCustom) renderCustomGrid();
@@ -1951,113 +1941,80 @@ let currentResults = null;
 // ============================================================
 //  MODULE DEFINITIONS
 // ============================================================
-const SEMESTER_MODULES = {
-  'Year 1 — Semester 1': [
-    { key:'geo',      labelEn:'Geography',      labelAr:'الجغرافيا',              emoji:'📝', coeff:3, hasTd:true  },
-    { key:'chem',     labelEn:'Chemistry 1',    labelAr:'الكيمياء 1',             emoji:'🧪', coeff:3, hasTd:true  },
-    { key:'math',     labelEn:'Math',           labelAr:'الرياضيات',             emoji:'📐', coeff:2, hasTd:true  },
-    { key:'biocell',  labelEn:'BioCell',        labelAr:'بيولوجيا الخلية',       emoji:'🔬', coeff:4, hasTd:true  },
-    { key:'tce1',     labelEn:'TCE 1',          labelAr:'TCE 1',                  emoji:'⚙️', coeff:2, hasTd:false },
-    { key:'mtt1',     labelEn:'MTT 1',          labelAr:'MTT 1',                  emoji:'📊', coeff:2, hasTd:false },
-    { key:'husb',     labelEn:'HUSB',           labelAr:'HUSB',                   emoji:'🌐', coeff:1, hasTd:false },
-  ],
-  'Year 1 — Semester 2': [
-    { key:'bio_an',   labelEn:'Biologie Animale',  labelAr:'بيولوجيا حيوانية',  emoji:'🐾', coeff:3, hasTd:true  },
-    { key:'bio_veg',  labelEn:'Biologie Végétale', labelAr:'بيولوجيا نباتية',   emoji:'🌿', coeff:3, hasTd:true  },
-    { key:'physics',  labelEn:'Physics',           labelAr:'الفيزياء',           emoji:'⚡', coeff:3, hasTd:true  },
-    { key:'chem2',    labelEn:'Chemistry 2',       labelAr:'الكيمياء 2',         emoji:'🧪', coeff:3, hasTd:true, hasBothTd:true },
-    { key:'tce2',     labelEn:'TCE 2',             labelAr:'TCE 2',               emoji:'⚙️', coeff:2, hasTd:false },
-    { key:'svise',    labelEn:'SVISE',             labelAr:'SVISE',               emoji:'🧠', coeff:2, hasTd:false },
-    { key:'mtt2',     labelEn:'MTT 2',             labelAr:'MTT 2',               emoji:'📊', coeff:1, hasTd:false },
-  ],
-  'Year 2 SB — Semester 3': [
-    { key:'biochem',  labelEn:'Biochemistry',  labelAr:'الكيمياء الحيوية',     emoji:'🧬', coeff:3, hasTd:true  },
-    { key:'biophys',  labelEn:'Biophysics',    labelAr:'الفيزياء الحيوية',     emoji:'⚛️', coeff:3, hasTd:true  },
-    { key:'genetics', labelEn:'Genetics',      labelAr:'الوراثة',              emoji:'🧬', coeff:3, hasTd:true  },
-    { key:'zoology',  labelEn:'Zoology',       labelAr:'علم الحيوان',          emoji:'🐠', coeff:3, hasTd:true  },
-    { key:'tce3',     labelEn:'TCE 3',         labelAr:'TCE 3',                 emoji:'⚙️', coeff:2, hasTd:false },
-    { key:'edd',      labelEn:'EDD',           labelAr:'EDD',                   emoji:'📚', coeff:2, hasTd:false },
-    { key:'ethics',   labelEn:'Ethics',        labelAr:'الأخلاق',              emoji:'🤝', coeff:1, hasTd:false },
-  ],
-  'Year 2 Biotech — Semester 3': [
-    { key:'biochem',       labelEn:'Biochemistry',  labelAr:'الكيمياء الحيوية',  emoji:'🧬', coeff:3, hasTd:true  },
-    { key:'biophys',       labelEn:'Biophysics',    labelAr:'الفيزياء الحيوية',  emoji:'⚛️', coeff:3, hasTd:true  },
-    { key:'genetics',      labelEn:'Genetics',      labelAr:'الوراثة',            emoji:'🧬', coeff:3, hasTd:true  },
-    { key:'biotech_intro', labelEn:'Biotech Intro', labelAr:'مدخل البيوتكنولوجيا',emoji:'🧪', coeff:3, hasTd:true  },
-    { key:'tce3',          labelEn:'TCE 3',         labelAr:'TCE 3',               emoji:'⚙️', coeff:2, hasTd:false },
-    { key:'edd',           labelEn:'EDD',           labelAr:'EDD',                 emoji:'📚', coeff:2, hasTd:false },
-    { key:'ethics',        labelEn:'Ethics',        labelAr:'الأخلاق',            emoji:'🤝', coeff:1, hasTd:false },
-  ],
-  'Year 2 Ecology — Semester 3': [
-    { key:'plant_physio', labelEn:'Plant Physiology', labelAr:'فسيولوجيا النبات', emoji:'🌿', coeff:2, hasTd:true  },
-    { key:'biophys',      labelEn:'Biophysics',       labelAr:'الفيزياء الحيوية', emoji:'⚛️', coeff:3, hasTd:true  },
-    { key:'genetics',     labelEn:'Genetics',         labelAr:'الوراثة',          emoji:'🧬', coeff:3, hasTd:true  },
-    { key:'zoology',      labelEn:'Zoology',          labelAr:'علم الحيوان',      emoji:'🐠', coeff:3, hasTd:true  },
-    { key:'tce3',         labelEn:'TCE 3',            labelAr:'TCE 3',             emoji:'⚙️', coeff:2, hasTd:false },
-    { key:'edd',          labelEn:'EDD',              labelAr:'EDD',               emoji:'📚', coeff:3, hasTd:true  },
-    { key:'ethics',       labelEn:'Ethics',           labelAr:'الأخلاق',          emoji:'🤝', coeff:1, hasTd:false },
-  ],
-  'Year 2 SB — Semester 4': [
-    { key:'microbio',  labelEn:'Microbiology',   labelAr:'علم الجراثيم',       emoji:'🧫', coeff:4, hasTd:true  },
-    { key:'botany',    labelEn:'Botany',          labelAr:'علم النبات',         emoji:'🌱', coeff:3, hasTd:true  },
-    { key:'biostat',   labelEn:'Biostatistics',   labelAr:'الإحصاء الحيوي',    emoji:'📊', coeff:3, hasTd:true  },
-    { key:'immuno',    labelEn:'Immunology',      labelAr:'المناعة',            emoji:'🛡️', coeff:2, hasTd:true  },
-    { key:'eco',       labelEn:'Ecology',         labelAr:'البيئة',             emoji:'🌍', coeff:2, hasTd:true  },
-    { key:'mstev',     labelEn:'Mstev',           labelAr:'Mstev',              emoji:'🧪', coeff:2, hasTd:false },
-    { key:'info',      labelEn:'Informatics',     labelAr:'الإعلام الآلي',     emoji:'💻', coeff:1, hasTd:false },
-  ],
-  'Year 2 Biotech — Semester 4': [
-    { key:'microbio',    labelEn:'Microbiology',   labelAr:'علم الجراثيم',           emoji:'🧫', coeff:4, hasTd:true  },
-    { key:'biotech_apps',labelEn:'Biotech Apps',   labelAr:'تطبيقات البيوتكنولوجيا', emoji:'🧬', coeff:3, hasTd:true  },
-    { key:'biostat',     labelEn:'Biostatistics',  labelAr:'الإحصاء الحيوي',        emoji:'📊', coeff:3, hasTd:true  },
-    { key:'immuno',      labelEn:'Immunology',     labelAr:'المناعة',                emoji:'🛡️', coeff:2, hasTd:true  },
-    { key:'eco',         labelEn:'Ecology',        labelAr:'البيئة',                 emoji:'🌍', coeff:2, hasTd:true  },
-    { key:'mstev',       labelEn:'Mstev',          labelAr:'Mstev',                  emoji:'🧪', coeff:2, hasTd:false },
-    { key:'info',        labelEn:'Informatics',    labelAr:'الإعلام الآلي',         emoji:'💻', coeff:1, hasTd:false },
-  ],
-  'Year 2 Ecology — Semester 4': [
-    { key:'microbio',  labelEn:'Microbiology',   labelAr:'علم الجراثيم',       emoji:'🧫', coeff:4, hasTd:true  },
-    { key:'botany',    labelEn:'Botany',          labelAr:'علم النبات',         emoji:'🌱', coeff:3, hasTd:true  },
-    { key:'biostat',   labelEn:'Biostatistics',   labelAr:'الإحصاء الحيوي',    emoji:'📊', coeff:3, hasTd:true  },
-    { key:'pedology',  labelEn:'Pedology',        labelAr:'علم التربة',        emoji:'🗺️', coeff:2, hasTd:true  },
-    { key:'eco',       labelEn:'Ecology',         labelAr:'البيئة',             emoji:'🌍', coeff:2, hasTd:true  },
-    { key:'mstev',     labelEn:'Mstev',           labelAr:'Mstev',              emoji:'🧪', coeff:2, hasTd:false },
-    { key:'info',      labelEn:'Informatics',     labelAr:'الإعلام الآلي',     emoji:'💻', coeff:1, hasTd:false },
-  ],
-};
+// Built-in modules live in catalog.js; approved ones are loaded from Firebase.
 
 // ============================================================
 //  SELECTION LOGIC
 // ============================================================
-function selectFaculty(faculty) {
-  state.faculty = faculty;
-  state.year    = null;
-  state.field   = null;
-  state.semester= null;
-  state.isCustom = (faculty === 'Custom');
+let CATALOG = buildCatalog(readPublishedCache());
 
-  document.querySelectorAll('#panel-faculty .choice-btn').forEach(b => b.classList.remove('selected'));
-  event.target.classList.add('selected');
+const uniq = a => [...new Set(a)];
+function programsFor(filter) {
+  return Object.values(CATALOG).filter(p => Object.entries(filter).every(([k,v]) => p[k] === v));
+}
+function currentProgram() {
+  return CATALOG[programId(state.faculty, state.year, state.field || '', state.semester)];
+}
+function currentModules() { const p = currentProgram(); return p ? p.modules : []; }
+
+function choiceButtons(containerId, items, selected, onPick) {
+  const box = document.getElementById(containerId);
+  box.textContent = '';
+  items.forEach(([value, label]) => {
+    const b = document.createElement('button');
+    b.className = 'choice-btn' + (value === selected ? ' selected' : '');
+    b.textContent = label;
+    b.onclick = () => onPick(value);
+    box.appendChild(b);
+  });
+  return box;
+}
+
+function renderSelectors() {
+  const faculties = uniq(programsFor({}).map(p => p.faculty));
+  const box = choiceButtons('faculty-btns',
+    faculties.map(f => [f, f === 'SNV' ? t('snv') : '🏛️ ' + f]).concat([['Custom', t('custom')]]),
+    state.faculty, selectFaculty);
+  const custom = box.lastChild;
+  custom.style.borderColor = 'rgba(255,215,64,0.4)';
+  custom.style.color = 'var(--accent-yellow)';
+  if(!state.faculty || state.isCustom) return;
+  const years = uniq(programsFor({ faculty: state.faculty }).map(p => p.year)).sort((a,b) => a-b);
+  choiceButtons('year-btns', years.map(y => [y, `🎓 ${t('year')} ${y}`]), state.year, selectYear);
+  if(!state.year) return;
+  const inYear = programsFor({ faculty: state.faculty, year: state.year });
+  const fields = uniq(inYear.map(p => p.field)).sort();
+  choiceButtons('field-btns', fields.map(f => [f, fieldLabel(f)]), state.field, selectField);
+  if(state.field === null) return;
+  const sems = inYear.filter(p => p.field === state.field).map(p => p.semester).sort((a,b) => a-b);
+  choiceButtons('semester-btns', sems.map(n => [n, `${t('semester')} ${n}`]), state.semester, selectSemester);
+}
+
+function fieldLabel(f) {
+  const known = { SB: 'sbFull', Biotech: 'biotech', Ecology: 'ecology' };
+  if(!f) return t('commonCore');
+  return known[f] ? t(known[f]) : '🔬 ' + f;
+}
+
+function hideFrom(ids) {
+  ids.forEach(id => document.getElementById(id).style.display = 'none');
+  document.getElementById('results-area').innerHTML = '';
+  currentResults = null;
+}
+
+function selectFaculty(faculty) {
+  state = { faculty, year: null, field: null, semester: null, isCustom: faculty === 'Custom' };
   updateStepDot(1, 'done');
   updateStepDot(2, 'active');
-
-  // Hide all downstream panels
-  document.getElementById('panel-year').style.display     = 'none';
-  document.getElementById('panel-field').style.display    = 'none';
-  document.getElementById('panel-semester').style.display = 'none';
-  document.getElementById('panel-custom').style.display   = 'none';
-  document.getElementById('form-panel').style.display     = 'none';
-  document.getElementById('results-area').innerHTML       = '';
-  currentResults = null;
+  hideFrom(['panel-year','panel-field','panel-semester','panel-custom','form-panel']);
   builtCustom = null;
   customDraft = {};
   document.getElementById('modules-grid').innerHTML = '';
-
-  if(faculty === 'Custom') {
+  renderSelectors();
+  if(state.isCustom) {
     document.getElementById('panel-custom').style.display = 'block';
     applyCustomTranslations();
   } else {
-    // SNV (or future faculties) → show year selection
     document.getElementById('panel-year').style.display = 'block';
   }
 }
@@ -2066,69 +2023,61 @@ function selectYear(year) {
   state.year = year;
   state.field = null;
   state.semester = null;
-
-  document.querySelectorAll('#panel-year .choice-btn').forEach(b => b.classList.remove('selected'));
-  event.target.classList.add('selected');
   updateStepDot(2, 'done');
   updateStepDot(3, 'active');
-
-  document.getElementById('panel-field').style.display    = 'none';
-  document.getElementById('panel-semester').style.display = 'none';
-  document.getElementById('form-panel').style.display     = 'none';
-  document.getElementById('results-area').innerHTML       = '';
-  currentResults = null;
-
-  if(year === 'Year 1') {
+  hideFrom(['panel-field','panel-semester','form-panel']);
+  const fields = uniq(programsFor({ faculty: state.faculty, year }).map(p => p.field));
+  if(fields.length === 1 && fields[0] === '') {
+    state.field = '';
     document.getElementById('panel-semester').style.display = 'block';
-    state.field = '—';
-    rebuildSemesterBtns(['Semester 1','Semester 2']);
   } else {
     document.getElementById('panel-field').style.display = 'block';
   }
+  renderSelectors();
 }
 
 function selectField(field) {
   state.field = field;
   state.semester = null;
-  document.querySelectorAll('#panel-field .choice-btn').forEach(b => b.classList.remove('selected'));
-  event.target.classList.add('selected');
   updateStepDot(3, 'done');
   updateStepDot(4, 'active');
+  hideFrom(['form-panel']);
   document.getElementById('panel-semester').style.display = 'block';
-  rebuildSemesterBtns(['Semester 3','Semester 4']);
-  document.getElementById('form-panel').style.display = 'none';
-  document.getElementById('results-area').innerHTML = '';
-  currentResults = null;
-}
-
-function rebuildSemesterBtns(sems) {
-  sems = sems || (state.year === 'Year 1' ? ['Semester 1','Semester 2'] : ['Semester 3','Semester 4']);
-  const container = document.getElementById('semester-btns');
-  const semLabels = {
-    'Semester 1': t('sem1'), 'Semester 2': t('sem2'),
-    'Semester 3': t('sem3'), 'Semester 4': t('sem4'),
-  };
-  container.innerHTML = sems.map(s =>
-    `<button class="choice-btn${state.semester===s?' selected':''}" onclick="selectSemester('${s}')">${semLabels[s]}</button>`
-  ).join('');
+  renderSelectors();
 }
 
 function selectSemester(sem) {
   state.semester = sem;
-  document.querySelectorAll('#semester-btns .choice-btn').forEach(b => b.classList.remove('selected'));
-  event.target.classList.add('selected');
   updateStepDot(4, 'done');
   updateStepDot(5, 'active');
   document.getElementById('form-panel').style.display = 'block';
   document.getElementById('results-area').innerHTML = '';
   currentResults = null;
+  renderSelectors();
   buildFormGrid();
   setTimeout(()=>{ document.getElementById('form-panel').scrollIntoView({behavior:'smooth',block:'start'}); },100);
 }
 
 function getPathKey() {
-  if(state.year === 'Year 1') return `Year 1 — ${state.semester}`;
-  return `Year 2 ${state.field} — ${state.semester}`;
+  const parts = [state.faculty === 'SNV' ? '' : state.faculty, `Year ${state.year}`, state.field].filter(Boolean);
+  return `${parts.join(' ')} — Semester ${state.semester}`;
+}
+
+// Replace the built-in list with what the owner has approved, keeping typed marks
+async function refreshCatalog() {
+  if(!window.GRADEX_FIREBASE) return;
+  try {
+    const next = buildCatalog(await fetchPublished(window.GRADEX_FIREBASE));
+    if(JSON.stringify(next) === JSON.stringify(CATALOG)) return;
+    CATALOG = next;
+    renderSelectors();
+    if(state.semester) {
+      const typed = snapshotInputs();
+      hideFrom([]);
+      if(currentProgram()) { buildFormGrid(); restoreInputs(typed); }
+      else resetAll();
+    }
+  } catch(e) { console.warn('Could not load published modules', e); }
 }
 
 // ============================================================
@@ -2347,8 +2296,8 @@ function applyCustomTranslations() {
 // ============================================================
 function buildFormGrid() {
   const pathKey = getPathKey();
-  const modules = SEMESTER_MODULES[pathKey];
-  if(!modules) return;
+  const modules = currentModules();
+  if(!modules.length) return;
   const grid = document.getElementById('modules-grid');
   const fTitle = document.getElementById('form-title-text');
   if(fTitle) fTitle.textContent = t('enterScores');
@@ -2448,7 +2397,7 @@ function getVal(id) {
 function calculate() {
   if(state.isCustom) { calculateCustom(); return; }
   const pathKey = getPathKey();
-  const modules = SEMESTER_MODULES[pathKey];
+  const modules = currentModules();
   const moduleScores = [];
 
   for(const mod of modules) {
@@ -2462,12 +2411,12 @@ function calculate() {
       const tp = getVal(`inp_${mod.key}_tp`);
       const exam = getVal(`inp_${mod.key}_exam`);
       if([td,tp,exam].some(v => isNaN(v)||v<0||v>20)) { showToast(t('toastInvalid'),'error'); return; }
-      score = ((td+tp)/2)*0.4 + exam*0.6;
+      score = ((td+tp)/2)*mod.tdWeight + exam*(1-mod.tdWeight);
     } else {
       const td = getVal(`inp_${mod.key}_td`);
       const exam = getVal(`inp_${mod.key}_exam`);
       if(isNaN(td)||td<0||td>20||isNaN(exam)||exam<0||exam>20) { showToast(t('toastInvalid'),'error'); return; }
-      score = td*0.4 + exam*0.6;
+      score = td*mod.tdWeight + exam*(1-mod.tdWeight);
     }
     moduleScores.push({ ...mod, score });
   }
@@ -2475,7 +2424,7 @@ function calculate() {
   const totalCoeff = moduleScores.reduce((s,m)=>s+m.coeff,0);
   const overall = moduleScores.reduce((s,m)=>s+m.score*m.coeff,0) / totalCoeff;
 
-  currentResults = { pathKey, year: state.year, field: state.field, semester: state.semester, moduleScores, overall };
+  currentResults = { pathKey, faculty: state.faculty, year: state.year, field: state.field, semester: state.semester, moduleScores, overall };
   updateStepDot(5, 'done');
   renderResults(currentResults);
   setTimeout(()=>{ document.getElementById('results-area').scrollIntoView({behavior:'smooth',block:'start'}); },100);
@@ -2512,6 +2461,10 @@ function getBadgeLabel(s) {
   return t('fail');
 }
 
+function facultyName(res) {
+  return !res.faculty || res.faculty === 'SNV' ? CREDITS.builtFor : res.faculty;
+}
+
 // ============================================================
 //  RENDER RESULTS
 // ============================================================
@@ -2536,7 +2489,7 @@ function renderResults(res) {
         <div class="result-card-header">
           <div class="result-path-label">
             <div class="result-path-text">${displayPath}</div>
-            <div class="result-path-sub">${CREDITS.builtFor}</div>
+            <div class="result-path-sub">${facultyName(res)}</div>
           </div>
           <div class="overall-score-display">
             <div class="overall-number ${overallClass}">${formatScore(res.overall)}</div>
@@ -2663,7 +2616,7 @@ function exportImage() {
   ctx.font='600 13px Rajdhani,sans-serif'; ctx.fillStyle='#7fb3d3';
   ctx.fillText(res.pathKey.replace('—','·'),26,61);
   ctx.font='11px Rajdhani,sans-serif'; ctx.fillStyle='#3a6080';
-  ctx.fillText(CREDITS.builtFor,26,77);
+  ctx.fillText(facultyName(res),26,77);
 
   const [statusLabel]=getStatusLabel(res.overall);
   const sc=getScoreClass(res.overall);
@@ -2824,6 +2777,7 @@ document.addEventListener('DOMContentLoaded', () => {
   grid.addEventListener('input', updatePreview);
   setLang(currentLang);
   applyCreditsTranslations();
+  refreshCatalog();
 });
 </script>
 </body>
