@@ -83,7 +83,7 @@ const loginEmail = name => name.includes('@') ? name : name.toLowerCase() + LOGI
 const loginName = email => email.endsWith(LOGIN_DOMAIN) ? email.slice(0, -LOGIN_DOMAIN.length).toUpperCase() : email;
 
 const cleanText = (v, max) => String(v ?? '').replace(/[<>]/g, '').replace(/'/g, '’').replace(/"/g, '”').trim().slice(0, max);
-const cleanName = v => cleanText(v, 40).replace(/[\/\\|]/g, '-'); // used inside document ids
+const cleanName = v => cleanText(v, 60).replace(/[\/\\|]/g, '-'); // used inside document ids
 const clampInt = (v, lo, hi, def) => { const n = Math.round(Number(v)); return n >= lo && n <= hi ? n : def; };
 
 function programId(faculty, year, field, semester) { return [faculty, year, field, semester].join('|'); }

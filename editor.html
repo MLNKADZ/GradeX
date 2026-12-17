@@ -48,11 +48,11 @@
   <section id="form" hidden>
     <h2>Modules and coefficients</h2>
     <div class="fields">
-      <label>Faculty <input id="f-faculty" maxlength="40"></label>
+      <label>Faculty <input id="f-faculty" maxlength="60"></label>
       <label>Level <select id="f-year">
         <option value="1">L1</option><option value="2">L2</option><option value="3">L3</option>
         <option value="4">M1</option><option value="5">M2</option></select></label>
-      <label>Field <input id="f-field" maxlength="40" placeholder="none"></label>
+      <label>Field <input id="f-field" maxlength="60" placeholder="none"></label>
       <label>Semester <input id="f-semester" type="number" min="1" max="14" value="1"></label>
     </div>
     <p id="form-note" class="hint"></p>
@@ -67,11 +67,11 @@
     <form id="new-account" class="card fields" autocomplete="off">
       <input id="n-name" placeholder="Username, e.g. PAL3" maxlength="20" pattern="[A-Za-z0-9_\-]{2,20}" title="2 to 20 letters, digits, - or _" required>
       <input id="n-password" placeholder="Password (8+ characters)" minlength="8" autocomplete="off" required>
-      <input id="n-faculty" value="SNV" maxlength="40" aria-label="Faculty" required>
+      <input id="n-faculty" value="SNV" maxlength="60" aria-label="Faculty" required>
       <select id="n-year" aria-label="Level" required><option value="">Level…</option>
         <option value="1">L1</option><option value="2">L2</option><option value="3">L3</option>
         <option value="4">M1</option><option value="5">M2</option></select>
-      <input id="n-field" placeholder="Field, e.g. PAL" maxlength="40">
+      <input id="n-field" placeholder="Field, e.g. PAL" maxlength="60">
       <button class="main">Create account</button>
     </form>
     <h2>Accounts</h2><div id="editors"></div>
