@@ -8,7 +8,8 @@ const el = (tag, props = {}, ...kids) => {
 const show = (id, on = true) => $(id).hidden = !on;
 function say(text, bad = false) { $('msg').textContent = text; $('msg').className = bad ? 'bad' : 'good'; $('msg').hidden = !text; }
 
-const place = p => `${p.faculty} · Year ${p.year}${p.field ? ' · ' + p.field : ''}${p.semester ? ' · Semester ' + p.semester : ''}`;
+const level = y => y > 3 ? `M${y - 3}` : `L${y}`;
+const place = p => `${p.faculty} · ${level(p.year)}${p.field ? ' · ' + p.field : ''}${p.semester ? ' · Semester ' + p.semester : ''}`;
 const describe = m => `${m.emoji} ${m.labelEn} / ${m.labelAr}: coeff ${m.coeff}, ` + (m.hasTd
   ? `${m.hasBothTd ? 'TD + TP' : 'TD/TP'} ${Math.round(m.tdWeight * 100)}%` : 'exam only');
 
@@ -34,27 +35,22 @@ const read = async (...path) => { const d = await fb.getDoc(fb.doc(db, ...path))
 const list = async name => (await fb.getDocs(fb.collection(db, name))).docs.map(d => ({ id: d.id, ...d.data() }));
 
 async function load() {
-  ['signed-out', 'signed-in', 'waiting', 'form', 'owner-panel'].forEach(id => show(id, false));
+  ['signed-out', 'signed-in', 'no-access', 'form', 'owner-panel'].forEach(id => show(id, false));
   if(!user) { show('signed-out'); return; }
   show('signed-in');
-  $('who').textContent = user.email;
+  $('who').textContent = loginName(user.email);
   owner = !!(await read('owners', user.uid));
   mine = await read('editors', user.uid);
   if(mine && !mine.active) mine = null;
   catalog = buildCatalog((await list('published')));
-  if(!owner && !mine) {
-    show('waiting');
-    const sent = await read('requests', user.uid);
-    if(sent) { $('req-name').value = sent.name; $('req-note').value = sent.note; }
-    $('req-state').textContent = sent ? 'Request sent. The owner has to approve it.' : '';
-    return;
-  }
+  if(!owner && !mine) { show('no-access'); return; }
   show('form');
   for(const id of ['faculty', 'year', 'field']) {
     $('f-' + id).disabled = !owner;
     if(!owner) $('f-' + id).value = mine[id];
     else if(!$('f-year').dataset.ready) $('f-' + id).value = { faculty: 'SNV', year: 1, field: '' }[id];
   }
+  if(!$('f-year').dataset.ready) $('f-semester').value = 2 * $('f-year').value - 1;
   $('f-year').dataset.ready = '1';
   $('save').textContent = owner ? 'Publish now' : 'Send for approval';
   await loadSemester();
@@ -133,7 +129,7 @@ function fill(id, items, empty) {
 
 async function loadOwner() {
   show('owner-panel');
-  const [subs, requests, editors, published] = await Promise.all(['submissions', 'requests', 'editors', 'published'].map(list));
+  const [subs, editors, published] = await Promise.all(['submissions', 'editors', 'published'].map(list));
   const remove = async (name, id) => { await fb.deleteDoc(fb.doc(db, name, id)); await load(); };
 
   fill('pending', subs.filter(s => s.status === 'pending').map(s => {
@@ -141,7 +137,7 @@ async function loadOwner() {
     const id = programId(p.faculty, p.year, p.field, p.semester);
     const now = catalog[id];
     return el('div', { className: 'card' },
-      el('b', { textContent: place(p) }), el('div', { className: 'hint', textContent: 'From ' + s.email }),
+      el('b', { textContent: place(p) }), el('div', { className: 'hint', textContent: 'From ' + loginName(s.email) }),
       el('div', {}, 'Proposed:'), el('ul', {}, ...p.modules.map(m => el('li', { textContent: describe(m) }))),
       el('details', {}, el('summary', { textContent: now ? 'Compare with what is live' : 'New semester, nothing live yet' }),
         el('ul', {}, ...(now?.modules || []).map(m => el('li', { textContent: describe(m) })))),
@@ -161,27 +157,12 @@ async function loadOwner() {
       }));
   }), 'Nothing waiting.');
 
-  fill('requests', requests.map(r => {
-    const faculty = el('input', { placeholder: 'Faculty (e.g. SNV)' });
-    const year = el('input', { type: 'number', min: 1, max: 7, value: 1 });
-    const field = el('input', { placeholder: 'Field (empty if none)' });
-    return el('div', { className: 'card' },
-      el('b', { textContent: `${r.name} (${r.email})` }), el('div', { textContent: r.note }), faculty, year, field,
-      button('Give access', async () => {
-        const p = cleanProgram({ faculty: faculty.value, year: year.value, field: field.value });
-        if(!p.faculty) return say('Enter the faculty for this editor.', true);
-        const batch = fb.writeBatch(db);
-        batch.set(fb.doc(db, 'editors', r.id), { email: r.email, name: r.name, faculty: p.faculty, year: p.year, field: p.field, active: true });
-        batch.delete(fb.doc(db, 'requests', r.id));
-        await batch.commit();
-        await load();
-      }),
-      button('Refuse', () => remove('requests', r.id)));
-  }), 'No new requests.');
-
-  fill('editors', editors.map(e => el('div', { className: 'card' },
-    el('div', { textContent: `${e.name} (${e.email}): ${place(e)}` }),
-    button('Remove access', () => remove('editors', e.id)))), 'No editors yet.');
+  const setActive = async (id, active) => { await fb.updateDoc(fb.doc(db, 'editors', id), { active }); await load(); };
+  fill('editors', editors.sort((a, b) => String(a.username).localeCompare(b.username)).map(e => el('div', { className: 'card' },
+    el('div', { textContent: `${e.username}: ${place(e)}${e.active ? '' : ' (access removed)'}` }),
+    ...(e.active ? [button('Remove access', () => setActive(e.id, false))]
+      : [button('Restore access', () => setActive(e.id, true)), button('Delete from list', () => remove('editors', e.id))]))),
+    'No accounts yet.');
 
   fill('live', published.map(p => el('div', { className: 'card' },
     el('div', { textContent: place(p) }),
@@ -189,21 +170,46 @@ async function loadOwner() {
     'Only the built-in modules are live.');
 }
 
-const creds = () => [auth, $('email').value.trim(), $('password').value];
-$('login').onsubmit = e => { e.preventDefault(); say(''); run(() => fb.signInWithEmailAndPassword(...creds())); };
-$('signup').onclick = () => run(async () => { say(''); await fb.createUserWithEmailAndPassword(...creds()); });
-$('forgot').onclick = () => run(async () => {
-  await fb.sendPasswordResetEmail(auth, $('email').value.trim());
-  say('If that account exists, a reset email is on its way.');
-});
-$('logout').onclick = () => run(async () => { say(''); await fb.signOut(auth); });
-$('send-request').onclick = () => run(async () => {
-  const name = $('req-name').value.trim(), note = $('req-note').value.trim();
-  if(!name || !note) return say('Fill in your name and what you want to add.', true);
-  await fb.setDoc(fb.doc(db, 'requests', user.uid), { email: user.email, name, note });
-  say('');
+// A second Firebase instance creates the account, so the owner stays signed in
+let creator;
+async function createAccount() {
+  const username = $('n-name').value.trim().toUpperCase(), password = $('n-password').value;
+  const p = cleanProgram({ faculty: $('n-faculty').value, year: $('n-year').value, field: $('n-field').value });
+  if(!creator) {
+    const app = await import(FIREBASE_SDK + 'firebase-app.js');
+    creator = fb.initializeAuth(app.initializeApp(window.GRADEX_FIREBASE, 'creator'), { persistence: fb.inMemoryPersistence });
+  }
+  let made;
+  try { made = await fb.createUserWithEmailAndPassword(creator, loginEmail(username), password); }
+  catch(e) {
+    if(e.code === 'auth/email-already-in-use') return say(`${username} already exists. Pick another username, or restore it below.`, true);
+    throw e;
+  }
+  await fb.setDoc(fb.doc(db, 'editors', made.user.uid), { username, faculty: p.faculty, year: p.year, field: p.field, active: true });
+  await fb.signOut(creator);
+  $('new-account').reset();
   await load();
+  say(`Account created. Username: ${username}  Password: ${password}  (copy it now, it is not shown again)`);
+}
+
+$('login').onsubmit = e => {
+  e.preventDefault(); say('');
+  run(async () => {
+    try { await fb.signInWithEmailAndPassword(auth, loginEmail($('username').value.trim()), $('password').value); }
+    catch(err) { if(err.code !== 'auth/invalid-credential') throw err; say('Wrong username or password.', true); }
+  });
+};
+$('new-account').onsubmit = e => { e.preventDefault(); say(''); run(createAccount); };
+// PAL3 -> field PAL
+$('n-name').oninput = () => $('n-field').value = $('n-name').value.replace(/\d+$/, '').toUpperCase();
+$('change-pw').onclick = () => run(async () => {
+  const next = prompt('New password (8+ characters):');
+  if(next === null) return;
+  if(next.length < 8) return say('Use at least 8 characters.', true);
+  try { await fb.updatePassword(auth.currentUser, next); say('Password changed.'); }
+  catch(e) { if(e.code !== 'auth/requires-recent-login') throw e; say('Sign out, sign in again, then change it.', true); }
 });
+$('logout').onclick = () => run(async () => { say(''); $('login').reset(); delete $('f-year').dataset.ready; await fb.signOut(auth); });
 $('add-row').onclick = () => addRow();
 $('save').onclick = () => run(async () => { say(''); await save(); });
 for(const id of ['f-faculty', 'f-year', 'f-field', 'f-semester']) $(id).onchange = () => run(loadSemester);

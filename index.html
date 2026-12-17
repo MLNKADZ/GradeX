@@ -1711,7 +1711,7 @@ const T = {
     chooseField:     '🔬 CHOOSE FIELD',
     chooseSem:       '📚 CHOOSE SEMESTER',
     year1:           '🎓 Year 1',
-    year: 'Year', semester: 'Semester', custom: '⚙️ Custom', commonCore: '📘 Common core',
+    year: 'Year', master: 'Master', semester: 'Semester', custom: '⚙️ Custom', commonCore: '📘 Common core',
     year2:           '🎓 Year 2',
     sbFull:          '🧬 SB — Biological Sciences',
     biotech:         '🧪 Biotech',
@@ -1752,7 +1752,7 @@ const T = {
     chooseField:     '🔬 اختر التخصص',
     chooseSem:       '📚 اختر الفصل',
     year1:           '🎓 السنة الأولى',
-    year: 'السنة', semester: 'السداسي', custom: '⚙️ مخصص', commonCore: '📘 جذع مشترك',
+    year: 'السنة', master: 'ماستر', semester: 'السداسي', custom: '⚙️ مخصص', commonCore: '📘 جذع مشترك',
     year2:           '🎓 السنة الثانية',
     sbFull:          '🧬 علوم بيولوجية (SB)',
     biotech:         '🧪 بيوتكنولوجيا',
@@ -1980,7 +1980,7 @@ function renderSelectors() {
   custom.style.color = 'var(--accent-yellow)';
   if(!state.faculty || state.isCustom) return;
   const years = uniq(programsFor({ faculty: state.faculty }).map(p => p.year)).sort((a,b) => a-b);
-  choiceButtons('year-btns', years.map(y => [y, `🎓 ${t('year')} ${y}`]), state.year, selectYear);
+  choiceButtons('year-btns', years.map(y => [y, `🎓 ${yearLabel(y)}`]), state.year, selectYear);
   if(!state.year) return;
   const inYear = programsFor({ faculty: state.faculty, year: state.year });
   const fields = uniq(inYear.map(p => p.field)).sort();
@@ -1989,6 +1989,8 @@ function renderSelectors() {
   const sems = inYear.filter(p => p.field === state.field).map(p => p.semester).sort((a,b) => a-b);
   choiceButtons('semester-btns', sems.map(n => [n, `${t('semester')} ${n}`]), state.semester, selectSemester);
 }
+
+function yearLabel(y) { return y > 3 ? `${t('master')} ${y - 3}` : `${t('year')} ${y}`; }
 
 function fieldLabel(f) {
   const known = { SB: 'sbFull', Biotech: 'biotech', Ecology: 'ecology' };
@@ -2059,7 +2061,7 @@ function selectSemester(sem) {
 }
 
 function getPathKey() {
-  const parts = [state.faculty === 'SNV' ? '' : state.faculty, `Year ${state.year}`, state.field].filter(Boolean);
+  const parts = [state.faculty === 'SNV' ? '' : state.faculty, state.year > 3 ? `Master ${state.year - 3}` : `Year ${state.year}`, state.field].filter(Boolean);
   return `${parts.join(' ')} — Semester ${state.semester}`;
 }
 

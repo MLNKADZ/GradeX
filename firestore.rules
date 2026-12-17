@@ -27,14 +27,6 @@ service cloud.firestore {
       allow list, write: if isOwner();
     }
 
-    match /requests/{uid} {
-      allow get: if isMine(uid) || isOwner();
-      allow list, delete: if isOwner();
-      allow create, update: if isMine(uid)
-        && request.resource.data.keys().hasOnly(['email', 'name', 'note'])
-        && request.resource.data.email == request.auth.token.email;
-    }
-
     // Changes waiting for approval. An editor can only send their own faculty, year and field.
     match /submissions/{id} {
       allow read: if isOwner() || (signedIn() && (resource == null || resource.data.uid == request.auth.uid));
@@ -44,6 +36,7 @@ service cloud.firestore {
         && id == request.auth.uid + '_' + string(request.resource.data.semester)
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'pending'
+        && editor().active == true
         && request.resource.data.faculty == editor().faculty
         && request.resource.data.year == editor().year
         && request.resource.data.field == editor().field

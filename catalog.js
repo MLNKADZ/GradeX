@@ -75,10 +75,23 @@ const BUILTIN_MODULES = {
     { key:'mstev',     labelEn:'Mstev',           labelAr:'Mstev',              emoji:'🧪', coeff:2, hasTd:false },
     { key:'info',      labelEn:'Informatics',     labelAr:'الإعلام الآلي',     emoji:'💻', coeff:1, hasTd:false },
   ],
+  'Year 3 Biochimie — Semester 5': [
+    { key:'enzyme', labelEn:'Enzymology', labelAr:'علم الإنزيمات', emoji:'🧪', coeff:3, hasTd:true, hasBothTd:true },
+    { key:'methods1', labelEn:'Biochemical Analysis Methods 1', labelAr:'طرق التحليل البيوكيميائي 1', emoji:'🔬', coeff:3, hasTd:true },
+    { key:'metab', labelEn:'Metabolic Regulation', labelAr:'التنظيم الأيضي', emoji:'⚙️', coeff:3, hasTd:true },
+    { key:'cellbio', labelEn:'Cellular and Functional Biochemistry', labelAr:'الكيمياء الحيوية الخلوية والوظيفية', emoji:'🧬', coeff:3, hasTd:true },
+    { key:'immuno', labelEn:'Cellular and Molecular Immunology', labelAr:'المناعة الخلوية والجزيئية', emoji:'🛡️', coeff:3, hasTd:true },
+    { key:'english1', labelEn:'Scientific English 1', labelAr:'الإنجليزية العلمية 1', emoji:'📘', coeff:1, hasTd:false },
+  ],
 };
 
+// Editors sign in with a username; Firebase needs an email, so one is made up (example.com never receives mail)
+const LOGIN_DOMAIN = '@gradex.example.com';
+const loginEmail = name => name.includes('@') ? name : name.toLowerCase() + LOGIN_DOMAIN;
+const loginName = email => email.endsWith(LOGIN_DOMAIN) ? email.slice(0, -LOGIN_DOMAIN.length).toUpperCase() : email;
+
 const cleanText = (v, max) => String(v ?? '').replace(/[<>]/g, '').replace(/'/g, '’').replace(/"/g, '”').trim().slice(0, max);
-const cleanName = v => cleanText(v, 40).replace(/[\/\\|]/g, '-'); // used inside document ids
+const cleanName = v => cleanText(v, 60).replace(/[\/\\|]/g, '-'); // used inside document ids
 const clampInt = (v, lo, hi, def) => { const n = Math.round(Number(v)); return n >= lo && n <= hi ? n : def; };
 
 function programId(faculty, year, field, semester) { return [faculty, year, field, semester].join('|'); }
