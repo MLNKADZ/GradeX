@@ -316,6 +316,7 @@ body.rtl .form-title { font-family: 'Cairo', sans-serif; letter-spacing: 0; }
 }
 
 .module-card {
+  min-width: 0;
   background: var(--bg-card);
   border: 1px solid var(--border-dim);
   border-radius: var(--radius);
@@ -1341,6 +1342,7 @@ body.rtl .custom-label { font-family: 'Cairo', sans-serif; }
 
 /* Custom module name input inside module card */
 .module-name-input, .custom-name-input {
+  min-width: 0;
   flex: 1;
   background: var(--bg-input);
   border: 1px solid var(--border-dim);
@@ -2726,8 +2728,8 @@ function applyCreditsTranslations() {
   }
   const footer = document.getElementById('credits-footer-text');
   if(footer) footer.textContent = isAr
-    ? 'GradeX v2.0 · 2026 · صُنع بـ❤️ بواسطة Mohamed / MLNKA Studio · مجاني للطلاب'
-    : 'GradeX v2.0 · 2026 · Made with ❤️ by Mohamed / MLNKA Studio · Free for students';
+    ? 'GradeX v2.0 · 2026 · صُنع بـ❤️ بواسطة Mohamed / MLNKA Studio · للطلاب'
+    : 'GradeX v2.0 · 2026 · Made with ❤️ by Mohamed / MLNKA Studio · For students';
 }
 
 function updateStepDot(n, st) {
