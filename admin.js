@@ -154,13 +154,27 @@ function renderAccounts() {
       el('td', { textContent: e.field || '—' }), el('td', { className: 'wrap', textContent: e.note || '' }),
       el('td', {}, el('span', { className: 'tag ' + (e.active ? 'live' : ''), textContent: e.active ? 'Active' : 'No access' })),
       el('td', { textContent: when(e.createdAt) }), el('td', { textContent: when(e.lastSubmitAt) }),
-      el('td', {}, ...(e.active ? [button('Remove access', async () => setActive(false))]
+      el('td', {}, button('Reset password', () => resetPassword(e)), ...(e.active ? [button('Remove access', async () => setActive(false))]
         : [button('Restore', async () => setActive(true)),
            button('Delete', async () => {
              if(!confirm(`Delete ${e.username} from the list? The username can be created again afterwards.`)) return;
              await fb.deleteDoc(fb.doc(db, 'editors', e.id)); await loadAll();
            }, 'danger')]))));
   }
+}
+
+// Editors can not change their own password. The owner sets a new one here.
+// A browser page can not change another person's password, so this makes a fresh login for the same username
+// (PAL3 -> login version 2, 3, ...), moves the editor's profile to it, and the old login stops working.
+async function resetPassword(e) {
+  const password = await ask({ title: 'RESET PASSWORD · ' + e.username, label: 'New password (8+ characters, change it if you like)', value: randomPassword(), ok: 'Reset' });
+  if(password === null) return;
+  if(password.length < 8) return say('Password needs at least 8 characters.', true);
+  const p = cleanProgram({ faculty: e.faculty, year: e.year, field: e.field });
+  await makeAccount(e.username, password, p, e.note || '', !!e.active);   // new login first: if it fails nothing is lost
+  await fb.deleteDoc(fb.doc(db, 'editors', e.id));
+  await loadAll(); renderCreds();
+  say(`New password set for ${e.username}. Copy the login message below and send it. The old password no longer works.`);
 }
 
 async function createAccount() {
@@ -413,11 +427,12 @@ function reportCard(r) {
 // ---- sign-in and start ----
 async function enter(u) {
   user = u;
-  for(const id of ['login', 'app', 'who', 'logout']) $(id).hidden = true;
+  for(const id of ['login', 'app', 'who', 'logout', 'change-pw']) $(id).hidden = true;
   if(!u) { $('login').hidden = false; return; }
   $('who').textContent = loginName(u.email); $('who').hidden = false; $('logout').hidden = false;
   if(!(await readDoc(fb, db, 'owners', u.uid))) { say('This page is for the owner only. Editors use the Editor page.', true); return; }
   say('');
+  $('change-pw').hidden = false;
   $('app').hidden = false;
   if(!nFaculty) buildCreateForm();
   showTab(location.hash.slice(1));
@@ -449,6 +464,13 @@ $('n-name').oninput = () => { if(!$('n-field').dataset.touched) $('n-field').val
 $('n-field').oninput = () => { $('n-field').dataset.touched = '1'; };
 $('gen-password').onclick = () => { $('n-password').value = randomPassword(); };
 $('dl-creds').onclick = downloadCreds;
+$('change-pw').onclick = () => run(async () => {
+  const next = await ask({ title: 'CHANGE MY PASSWORD', label: 'New password (8+ characters)', type: 'password', ok: 'Change' });
+  if(next === null) return;
+  if(next.length < 8) return say('Password needs at least 8 characters.', true);
+  try { await fb.updatePassword(auth.currentUser, next); say('Your password was changed.'); }
+  catch(err) { if(err.code !== 'auth/requires-recent-login') throw err; say('For safety, sign out, sign in again, then change the password.', true); }
+});
 $('dl-accounts').onclick = downloadAccounts;
 $('acc-search').oninput = renderAccounts;
 $('pick-accounts').onclick = () => $('import-accounts').click();

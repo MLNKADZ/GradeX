@@ -1,7 +1,7 @@
 // Editors: choose where the modules go, edit them, send them for approval (the owner publishes directly)
 setStrings({
   en: {
-    subtitle: 'MODULE EDITOR', back: 'Calculator', admin: 'Admin', changePw: 'Password', logout: 'Sign out',
+    subtitle: 'MODULE EDITOR', back: 'Calculator', admin: 'Admin', logout: 'Sign out',
     signIn: 'EDITOR SIGN-IN', username: 'Username', password: 'Password', signInBtn: 'Sign in',
     noAccount: 'No account? Ask the owner for your username and password.',
     notConfigured: 'Editor accounts are not set up yet.', noAccess: 'This account has no editor access. Ask the owner.',
@@ -28,11 +28,10 @@ setStrings({
     needFaculty: 'Choose or type a faculty.', needMod: 'Add at least one module.', needNames: 'Give every module a name, or delete the empty card.',
     sending: 'Sending…', none: 'No programs yet. Send your first one and it will appear here.',
     stLiveTag: 'Live', stPendingTag: 'Waiting', stRejectedTag: 'Rejected', wrong: 'Wrong username or password.',
-    newPw: 'New password', newPwTitle: 'CHANGE PASSWORD', pwShort: 'Use at least 8 characters.', pwDone: 'Password changed.', pwRelogin: 'Sign out, sign in again, then change it.',
     ok: 'OK', permission: 'You do not have permission to do that.', loadFail: 'Could not load. Check your connection.',
   },
   ar: {
-    subtitle: 'محرر المقاييس', back: 'الحاسبة', admin: 'الإدارة', changePw: 'كلمة المرور', logout: 'خروج',
+    subtitle: 'محرر المقاييس', back: 'الحاسبة', admin: 'الإدارة', logout: 'خروج',
     signIn: 'دخول المحرر', username: 'اسم المستخدم', password: 'كلمة المرور', signInBtn: 'دخول',
     noAccount: 'ليس لديك حساب؟ اطلب اسم المستخدم وكلمة المرور من المالك.',
     notConfigured: 'حسابات المحررين غير مفعّلة بعد.', noAccess: 'هذا الحساب لا يملك صلاحية التحرير. اتصل بالمالك.',
@@ -59,7 +58,6 @@ setStrings({
     needFaculty: 'اختر أو اكتب الكلية.', needMod: 'أضف مقياسا واحدا على الأقل.', needNames: 'أعطِ كل مقياس اسما أو احذف البطاقة الفارغة.',
     sending: 'جارٍ الإرسال…', none: 'لا برامج بعد. أرسل أول برنامج وسيظهر هنا.',
     stLiveTag: 'منشور', stPendingTag: 'بالانتظار', stRejectedTag: 'مرفوض', wrong: 'اسم المستخدم أو كلمة المرور خاطئة.',
-    newPw: 'كلمة مرور جديدة', newPwTitle: 'تغيير كلمة المرور', pwShort: 'استعمل 8 أحرف على الأقل.', pwDone: 'تم تغيير كلمة المرور.', pwRelogin: 'اخرج ثم ادخل من جديد ثم غيّرها.',
     ok: 'موافق', permission: 'ليست لديك صلاحية لهذا.', loadFail: 'تعذر التحميل. تحقق من الاتصال.',
   },
 });
@@ -357,9 +355,9 @@ async function refreshData() {
 
 let ready = false;
 async function load() {
-  for(const id of ['login', 'no-access', 'work', 'sendbar', 'who', 'logout', 'change-pw', 'admin-link']) $(id).hidden = true;
+  for(const id of ['login', 'no-access', 'work', 'sendbar', 'who', 'logout', 'admin-link']) $(id).hidden = true;
   if(!user) { $('login').hidden = false; ready = false; return; }
-  $('who').textContent = loginName(user.email); $('who').hidden = false; $('logout').hidden = false; $('change-pw').hidden = false;
+  $('who').textContent = loginName(user.email); $('who').hidden = false; $('logout').hidden = false;
   owner = !!(await readDoc(fb, db, 'owners', user.uid));
   mine = await readDoc(fb, db, 'editors', user.uid);
   if(mine && !mine.active) mine = null;
@@ -423,13 +421,6 @@ $('login').onsubmit = e => {
   });
 };
 $('logout').onclick = () => run(async () => { say(''); $('login').reset(); await fb.signOut(auth); });
-$('change-pw').onclick = () => run(async () => {
-  const next = await ask({ title: t('newPwTitle'), label: t('newPw'), type: 'password', ok: t('ok'), cancel: t('cancel') });
-  if(next === null) return;
-  if(next.length < 8) return toast(t('pwShort'), { bad: true });
-  try { await fb.updatePassword(auth.currentUser, next); toast(t('pwDone')); }
-  catch(e) { if(e.code !== 'auth/requires-recent-login') throw e; toast(t('pwRelogin'), { bad: true }); }
-});
 $('lang').onclick = () => { setLanguage(LANG === 'ar' ? 'en' : 'ar'); rebuildCombos(); };
 $('send').onclick = () => run(send);
 window.addEventListener('beforeunload', () => { if(dirty && currentId && user) saveDraft(currentId); });

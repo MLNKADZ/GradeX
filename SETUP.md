@@ -52,5 +52,6 @@
 - The editor signs in, picks the faculty (or types a new name under Other; nothing appears for students until you approve it), level, field, optional sub-field (for example Master Biochemistry: Applied biochemistry / Pharmacotoxicology / Immunology) and semester, edits the modules and sends them.
 - You approve or reject in **Admin → Approvals**. The page shows what changes compared with what students see now. The replaced version is kept in **Programs → History**.
 - Faculty choices are the faculties that already have modules plus the names you approved or added; you can add or remove names in **Admin → Faculties**.
+- **Passwords:** editors can not change their own. In **Admin → Accounts**, **Reset password** gives an editor a new password (a new login for the same username; the old password stops working), and **My password** at the top changes yours.
 - **Forgotten password:** delete that user in Authentication → Users, then create the account again.
   Remove the old line under Accounts.
