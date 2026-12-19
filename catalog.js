@@ -231,3 +231,6 @@ function approvedDiff(live, file) {
     removed: file.filter(p => !find(live, p)),
   };
 }
+
+// Semesters of a level: L1 1-2, L2 3-4, L3 5-6, then the master starts again: M1 1-2, M2 3-4
+const semestersFor = year => year <= 3 ? [2 * year - 1, 2 * year] : year === 4 ? [1, 2] : [3, 4];

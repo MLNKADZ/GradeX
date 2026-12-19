@@ -1,7 +1,7 @@
 // Editors: choose where the modules go, edit them, send them for approval (the owner publishes directly)
 setStrings({
   en: {
-    subtitle: 'MODULE EDITOR', back: 'Calculator', admin: 'Admin', changePw: 'Password', logout: 'Sign out',
+    subtitle: 'MODULE EDITOR', back: 'Calculator', admin: 'Admin', logout: 'Sign out',
     signIn: 'EDITOR SIGN-IN', username: 'Username', password: 'Password', signInBtn: 'Sign in',
     noAccount: 'No account? Ask the owner for your username and password.',
     notConfigured: 'Editor accounts are not set up yet.', noAccess: 'This account has no editor access. Ask the owner.',
@@ -10,7 +10,7 @@ setStrings({
     mine: 'My programs', send: 'Send for approval', publish: 'Publish now',
     phFaculty: 'Choose or type a faculty', phField: 'Choose or type a field', phSub: 'Choose or type a sub-field',
     otherFaculty: 'Other (type a new faculty name)', otherField: 'Other (type a new field)', otherSub: 'Other (type a sub-field)',
-    newFaculty: 'New faculty: it will be added to the list for everyone. No approval needed.',
+    newFaculty: 'New faculty name: it appears for students only after the owner approves it.',
     semesterN: 'Semester {0}', studentsSee: 'Students will see:', anyFaculty: 'faculty', nofield: '(no field)',
     stLive: 'Live: students see {0} modules here', stNone: 'Nothing is published here yet', stPending: 'Waiting for the owner to approve',
     stRejected: 'Rejected: {0}', stDraft: 'Your unsent draft was restored', noReason: 'no reason given',
@@ -28,11 +28,10 @@ setStrings({
     needFaculty: 'Choose or type a faculty.', needMod: 'Add at least one module.', needNames: 'Give every module a name, or delete the empty card.',
     sending: 'Sending…', none: 'No programs yet. Send your first one and it will appear here.',
     stLiveTag: 'Live', stPendingTag: 'Waiting', stRejectedTag: 'Rejected', wrong: 'Wrong username or password.',
-    newPw: 'New password', newPwTitle: 'CHANGE PASSWORD', pwShort: 'Use at least 8 characters.', pwDone: 'Password changed.', pwRelogin: 'Sign out, sign in again, then change it.',
     ok: 'OK', permission: 'You do not have permission to do that.', loadFail: 'Could not load. Check your connection.',
   },
   ar: {
-    subtitle: 'محرر المقاييس', back: 'الحاسبة', admin: 'الإدارة', changePw: 'كلمة المرور', logout: 'خروج',
+    subtitle: 'محرر المقاييس', back: 'الحاسبة', admin: 'الإدارة', logout: 'خروج',
     signIn: 'دخول المحرر', username: 'اسم المستخدم', password: 'كلمة المرور', signInBtn: 'دخول',
     noAccount: 'ليس لديك حساب؟ اطلب اسم المستخدم وكلمة المرور من المالك.',
     notConfigured: 'حسابات المحررين غير مفعّلة بعد.', noAccess: 'هذا الحساب لا يملك صلاحية التحرير. اتصل بالمالك.',
@@ -41,7 +40,7 @@ setStrings({
     mine: 'برامجي', send: 'إرسال للموافقة', publish: 'نشر الآن',
     phFaculty: 'اختر أو اكتب الكلية', phField: 'اختر أو اكتب الشعبة', phSub: 'اختر أو اكتب التخصص',
     otherFaculty: 'أخرى (اكتب اسم كلية جديدة)', otherField: 'أخرى (اكتب شعبة جديدة)', otherSub: 'أخرى (اكتب تخصصا)',
-    newFaculty: 'كلية جديدة: ستُضاف للقائمة لدى الجميع. لا تحتاج موافقة.',
+    newFaculty: 'اسم كلية جديد: يظهر للطلبة فقط بعد موافقة المالك.',
     semesterN: 'السداسي {0}', studentsSee: 'سيراها الطلبة هكذا:', anyFaculty: 'الكلية', nofield: '(بدون شعبة)',
     stLive: 'منشور: يرى الطلبة {0} مقياسا هنا', stNone: 'لا شيء منشور هنا بعد', stPending: 'بانتظار موافقة المالك',
     stRejected: 'مرفوض: {0}', stDraft: 'تم استرجاع مسودتك غير المرسلة', noReason: 'بدون سبب',
@@ -59,7 +58,6 @@ setStrings({
     needFaculty: 'اختر أو اكتب الكلية.', needMod: 'أضف مقياسا واحدا على الأقل.', needNames: 'أعطِ كل مقياس اسما أو احذف البطاقة الفارغة.',
     sending: 'جارٍ الإرسال…', none: 'لا برامج بعد. أرسل أول برنامج وسيظهر هنا.',
     stLiveTag: 'منشور', stPendingTag: 'بالانتظار', stRejectedTag: 'مرفوض', wrong: 'اسم المستخدم أو كلمة المرور خاطئة.',
-    newPw: 'كلمة مرور جديدة', newPwTitle: 'تغيير كلمة المرور', pwShort: 'استعمل 8 أحرف على الأقل.', pwDone: 'تم تغيير كلمة المرور.', pwRelogin: 'اخرج ثم ادخل من جديد ثم غيّرها.',
     ok: 'موافق', permission: 'ليست لديك صلاحية لهذا.', loadFail: 'تعذر التحميل. تحقق من الاتصال.',
   },
 });
@@ -326,8 +324,8 @@ async function send() {
   const id = idOf(p), username = loginName(user.email);
   sending = true; $('send').disabled = true; $('send').textContent = t('sending');
   try {
-    await rememberFaculty(fb, db, p.faculty, user.uid, facultyList());
     if(owner) {
+      await rememberFaculty(fb, db, p.faculty, user.uid, facultyList());
       const existing = liveList.find(x => idOf(cleanProgram(x)) === id) || null;
       await publishBatch(fb, db, id, p, { submittedBy: user.uid, submittedByName: username }, existing).commit();
     } else {
@@ -357,9 +355,9 @@ async function refreshData() {
 
 let ready = false;
 async function load() {
-  for(const id of ['login', 'no-access', 'work', 'sendbar', 'who', 'logout', 'change-pw', 'admin-link']) $(id).hidden = true;
+  for(const id of ['login', 'no-access', 'work', 'sendbar', 'who', 'logout', 'admin-link']) $(id).hidden = true;
   if(!user) { $('login').hidden = false; ready = false; return; }
-  $('who').textContent = loginName(user.email); $('who').hidden = false; $('logout').hidden = false; $('change-pw').hidden = false;
+  $('who').textContent = loginName(user.email); $('who').hidden = false; $('logout').hidden = false;
   owner = !!(await readDoc(fb, db, 'owners', user.uid));
   mine = await readDoc(fb, db, 'editors', user.uid);
   if(mine && !mine.active) mine = null;
@@ -372,7 +370,7 @@ async function load() {
     ready = true; currentId = null; dirty = false;
     let last = null;
     try { last = JSON.parse(localStorage.getItem('gradex-last:' + user.uid)); } catch(e) {}
-    const start = last || { faculty: mine?.faculty || 'SNV', year: mine?.year || 1, field: mine?.field || '', subfield: '', semester: 2 * (mine?.year || 1) - 1 };
+    const start = last || { faculty: mine?.faculty || 'SNV', year: mine?.year || 1, field: mine?.field || '', subfield: '', semester: semestersFor(mine?.year || 1)[0] };
     setTarget(cleanProgram({ ...start, modules: [] }));
   }
 }
@@ -381,8 +379,8 @@ function buildPickers() {
   cFaculty = combo($('c-faculty'), { placeholder: t('phFaculty'), options: facultyList, other: t('otherFaculty'), onchange: () => retarget(true) });
   cField = combo($('c-field'), { placeholder: t('phField'), options: fieldOptions, other: t('otherField'), onchange: () => retarget(true) });
   cSub = combo($('c-subfield'), { placeholder: t('phSub'), options: subOptions, other: t('otherSub'), onchange: () => retarget(true) });
-  pLevel = pills($('p-level'), () => [1, 2, 3, 4, 5].map(y => [y, level(y)]), y => { pSemester.redraw(); pSemester.set(2 * y - 1); retarget(); });
-  pSemester = pills($('p-semester'), () => { const y = pLevel.value || 1; return [2 * y - 1, 2 * y].map(s => [s, t('semesterN', s)]); }, () => retarget());
+  pLevel = pills($('p-level'), () => [1, 2, 3, 4, 5].map(y => [y, level(y)]), y => { pSemester.redraw(); pSemester.set(semestersFor(y)[0]); retarget(); });
+  pSemester = pills($('p-semester'), () => { const y = pLevel.value || 1; return semestersFor(y).map(s => [s, t('semesterN', s)]); }, () => retarget());
 }
 
 // ---- language ----
@@ -423,13 +421,6 @@ $('login').onsubmit = e => {
   });
 };
 $('logout').onclick = () => run(async () => { say(''); $('login').reset(); await fb.signOut(auth); });
-$('change-pw').onclick = () => run(async () => {
-  const next = await ask({ title: t('newPwTitle'), label: t('newPw'), type: 'password', ok: t('ok'), cancel: t('cancel') });
-  if(next === null) return;
-  if(next.length < 8) return toast(t('pwShort'), { bad: true });
-  try { await fb.updatePassword(auth.currentUser, next); toast(t('pwDone')); }
-  catch(e) { if(e.code !== 'auth/requires-recent-login') throw e; toast(t('pwRelogin'), { bad: true }); }
-});
 $('lang').onclick = () => { setLanguage(LANG === 'ar' ? 'en' : 'ar'); rebuildCombos(); };
 $('send').onclick = () => run(send);
 window.addEventListener('beforeunload', () => { if(dirty && currentId && user) saveDraft(currentId); });
