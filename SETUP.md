@@ -34,6 +34,9 @@
 - Passwords cannot be read back from Firebase after an account exists, and this repository is public, so never store logins in it.
 - When you create an account on the editor page, use **Generate password**, then **Download credentials file (.csv)** and keep that file on your own computer.
   `.gitignore` already blocks `credentials*.csv` and `gradex-credentials*.csv` from being committed by mistake.
+- **Deleted usernames can be created again.** Deleting an account from the list removes its record, but Firebase keeps the login and a web page cannot remove it.
+  So when you create a username that was used before, the page picks the next free login version automatically (PAL3, then PAL3.2, then PAL3.3 ...), remembers it in `logins/PAL3`,
+  and signing in looks it up. Editors still just type `PAL3`. The old login stays in Firebase but has no access. To remove leftover logins for good, use Firebase console → Authentication → Users.
 - Accounts created before this update have no saved password: reset them as described under *Forgotten password*.
 
 ## Day to day

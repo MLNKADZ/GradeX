@@ -140,7 +140,7 @@ function card(r) {
 $('login').onsubmit = e => {
   e.preventDefault(); say('');
   run(async () => {
-    try { await fb.signInWithEmailAndPassword(auth, loginEmail($('username').value.trim()), $('password').value); }
+    try { await fb.signInWithEmailAndPassword(auth, await emailFor(fb, db, $('username').value), $('password').value); }
     catch(err) { if(err.code !== 'auth/invalid-credential') throw err; say('Wrong username or password.', true); }
   });
 };

@@ -105,8 +105,21 @@ const FACULTIES = [
 
 // Editors sign in with a username; Firebase needs an email, so one is made up (example.com never receives mail)
 const LOGIN_DOMAIN = '@gradex.example.com';
-const loginEmail = name => name.includes('@') ? name : name.toLowerCase() + LOGIN_DOMAIN;
-const loginName = email => email.endsWith(LOGIN_DOMAIN) ? email.slice(0, -LOGIN_DOMAIN.length).toUpperCase() : email;
+// A deleted account leaves its login behind in Firebase (the page cannot remove it), so a username that is created again
+// gets the next "version": PAL3 -> pal3@..., then pal3.2@..., pal3.3@... The version in use is kept in logins/PAL3.
+const loginEmail = (name, version = 1) => name.includes('@') ? name : name.toLowerCase() + (version > 1 ? '.' + version : '') + LOGIN_DOMAIN;
+const loginName = email => email.endsWith(LOGIN_DOMAIN) ? email.slice(0, -LOGIN_DOMAIN.length).replace(/\.\d+$/, '').toUpperCase() : email;
+const MAX_LOGIN_VERSION = 9;
+// The email to sign in with: usernames are looked up before signing in (the logins list is public but holds only version numbers)
+async function emailFor(fb, db, name) {
+  name = name.trim();
+  if(name.includes('@')) return name;
+  try {
+    const snap = await fb.getDoc(fb.doc(db, 'logins', name.toUpperCase()));
+    const v = snap.exists() ? +snap.data().v : 1;
+    return loginEmail(name, v >= 1 && v <= MAX_LOGIN_VERSION ? v : 1);
+  } catch(e) { return loginEmail(name); }
+}
 
 const cleanText = (v, max) => String(v ?? '').replace(/[<>]/g, '').replace(/'/g, '’').replace(/"/g, '”').trim().slice(0, max);
 const cleanName = v => cleanText(v, 60).replace(/[\/\\|]/g, '-'); // used inside document ids

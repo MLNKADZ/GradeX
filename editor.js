@@ -221,7 +221,7 @@ async function loadOwner() {
   fill('editors', editors.sort((a, b) => String(a.username).localeCompare(b.username)).map(e => el('div', { className: 'card' },
     el('div', { textContent: `${e.username}: ${place(e)}${e.active ? '' : ' (access removed)'}` }),
     ...(e.active ? [button('Remove access', () => setActive(e.id, false))]
-      : [button('Restore access', () => setActive(e.id, true)), button('Delete from list', () => remove('editors', e.id))]))),
+      : [button('Restore access', () => setActive(e.id, true)), button('Delete from list', async () => { if(confirm(`Delete ${e.username} from the list? The username can be created again afterwards.`)) await remove('editors', e.id); })]))),
     'No accounts yet.');
 
   fill('live', published.map(p => el('div', { className: 'card' },
@@ -237,7 +237,16 @@ async function makeAccount(username, password, p) {
     const app = await import(FIREBASE_SDK + 'firebase-app.js');
     creator = fb.initializeAuth(app.initializeApp(window.GRADEX_FIREBASE, 'creator'), { persistence: fb.inMemoryPersistence });
   }
-  const made = await fb.createUserWithEmailAndPassword(creator, loginEmail(username), password);
+  // earlier deleted accounts with this username still hold their login: take the next free version
+  let made, version = 1;
+  for(; version <= MAX_LOGIN_VERSION; version++) {
+    try { made = await fb.createUserWithEmailAndPassword(creator, loginEmail(username, version), password); break; }
+    catch(e) { if(e.code !== 'auth/email-already-in-use' || version === MAX_LOGIN_VERSION) throw e; }
+  }
+  try {
+    if(version > 1) await fb.setDoc(fb.doc(db, 'logins', username), { v: version });
+    else await fb.deleteDoc(fb.doc(db, 'logins', username));
+  } catch(e) { throw new Error('Could not save the login version. Publish the new firestore.rules (see SETUP.md), then create the account again under another name or retry. ' + e.message); }
   await fb.setDoc(fb.doc(db, 'editors', made.user.uid), { username, faculty: p.faculty, year: p.year, field: p.field, active: true });
   await fb.signOut(creator);
   sessionCreds.push({ username, password, faculty: p.faculty, level: level(p.year), field: p.field, created: new Date().toISOString() });
@@ -248,11 +257,8 @@ async function createAccount() {
   const username = $('n-name').value.trim().toUpperCase(), password = $('n-password').value;
   const p = cleanProgram({ faculty: facultyValue('n-faculty', 'n-faculty-other'), year: $('n-year').value, field: $('n-field').value });
   if(!p.faculty) return say('Choose a faculty, or type its name under Other.', true);
-  try { await makeAccount(username, password, p); }
-  catch(e) {
-    if(e.code === 'auth/email-already-in-use') return say(`${username} already exists. Pick another username, or restore it below.`, true);
-    throw e;
-  }
+  if(lastEditors.some(e => e.username === username)) return say(`${username} is already in the accounts list. Pick another username, or restore it below.`, true);
+  await makeAccount(username, password, p);
   $('new-account').reset();
   syncFaculty('n-faculty', 'n-faculty-other');
   await load();
@@ -368,7 +374,7 @@ async function applyImport() {
       }
       made++;
     } catch(e) {
-      problems.push(`${c.username}: ${e.code === 'auth/email-already-in-use' ? 'a login with this username already exists' : e.message}`);
+      problems.push(`${c.username}: ${e.message}`);
     }
   }
   $('import-preview').hidden = true;
@@ -420,7 +426,7 @@ function generatePassword() { $('n-password').value = randomPassword(); }
 $('login').onsubmit = e => {
   e.preventDefault(); say('');
   run(async () => {
-    try { await fb.signInWithEmailAndPassword(auth, loginEmail($('username').value.trim()), $('password').value); }
+    try { await fb.signInWithEmailAndPassword(auth, await emailFor(fb, db, $('username').value), $('password').value); }
     catch(err) { if(err.code !== 'auth/invalid-credential') throw err; say('Wrong username or password.', true); }
   });
 };

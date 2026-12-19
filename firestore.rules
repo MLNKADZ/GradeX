@@ -50,6 +50,13 @@ service cloud.firestore {
         && request.resource.data.modules.size() <= 20;
     }
 
+    // Which login version a username uses (see catalog.js). Anyone can read one name at a time; only the owner writes.
+    match /logins/{name} {
+      allow get: if true;
+      allow list: if false;
+      allow write: if isOwner() && (request.method == 'delete' || (request.resource.data.v is int && request.resource.data.v >= 2 && request.resource.data.v <= 9));
+    }
+
     // Reports and suggestions: anyone can send one (with strict limits), only the owner can read or manage them.
     match /reports/{id} {
       allow read, update, delete: if isOwner();
