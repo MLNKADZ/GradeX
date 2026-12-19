@@ -989,6 +989,9 @@ def main():
     if Update is None:
         sys.exit('Install the library first:  pip install "python-telegram-bot>=21"')
     CATALOG.load_cache()
+    # Always start on a fresh event loop. In a console (PythonAnywhere, IDLE, a notebook) the previous run leaves a
+    # closed loop behind and the bot would stop at once with "Event loop is closed".
+    asyncio.set_event_loop(asyncio.new_event_loop())
     build_application(token).run_polling()
 
 
