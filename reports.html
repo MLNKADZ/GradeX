@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GradeX — Reports</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #030810; --panel: #091628; --card: #0c1e38; --line: #17304f; --line-hi: rgba(0,229,255,.28);
+    --text: #e0f4ff; --muted: #7fb3d3; --dim: #3a6080;
+    --cyan: #00e5ff; --blue: #2979ff; --violet: #7c4dff; --green: #00e676; --yellow: #ffd740; --red: #ff5c75;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    min-height: 100vh; padding: 20px 16px 60px; color: var(--text); font: 500 16px/1.5 'Rajdhani', system-ui, sans-serif;
+    background:
+      radial-gradient(900px 420px at 80% -10%, rgba(124,77,255,.14), transparent 70%),
+      radial-gradient(800px 420px at 0% 0%, rgba(41,121,255,.14), transparent 70%),
+      linear-gradient(rgba(0,229,255,.035) 1px, transparent 1px) 0 0 / 40px 40px,
+      linear-gradient(90deg, rgba(0,229,255,.035) 1px, transparent 1px) 0 0 / 40px 40px,
+      var(--bg);
+  }
+  main { max-width: 900px; margin: 0 auto; }
+  a { color: var(--cyan); }
+  [hidden] { display: none !important; }
+
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+  .brand { font: 700 24px 'Orbitron', monospace; letter-spacing: 2px; color: var(--cyan); text-shadow: 0 0 18px rgba(0,229,255,.45); }
+  .brand small { display: block; font: 600 12px 'Rajdhani', sans-serif; letter-spacing: 3px; color: var(--muted); text-shadow: none; margin-top: 2px; }
+  nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  nav a, button, select, input { font: 600 15px 'Rajdhani', sans-serif; }
+  nav a, .btn {
+    color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: 9px;
+    padding: 7px 14px; text-decoration: none; cursor: pointer; transition: .2s;
+  }
+  nav a:hover, .btn:hover { color: var(--cyan); border-color: var(--cyan); }
+
+  #msg { margin-bottom: 14px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); }
+  #msg.bad { color: var(--red); border-color: rgba(255,92,117,.4); }
+  .gate { max-width: 420px; margin: 60px auto; padding: 24px; border: 1px solid var(--line-hi); border-radius: 16px; background: var(--panel); }
+  .gate h2 { font: 700 15px 'Orbitron', monospace; letter-spacing: 2px; color: var(--cyan); margin-bottom: 14px; }
+  .gate input { width: 100%; margin-bottom: 10px; padding: 10px 12px; color: var(--text); background: #071222; border: 1px solid var(--line); border-radius: 8px; }
+  .gate input:focus, .filters input:focus, .filters select:focus { outline: none; border-color: var(--cyan); }
+  .btn.main { background: linear-gradient(135deg, var(--blue), var(--violet)); border: 0; color: #fff; }
+  .gate .btn { width: 100%; padding: 10px; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .stat {
+    text-align: left; color: inherit; cursor: pointer; padding: 14px 16px; border-radius: 14px;
+    background: var(--panel); border: 1px solid var(--line); transition: .2s; position: relative; overflow: hidden;
+  }
+  .stat::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--accent, var(--cyan)); }
+  .stat:hover, .stat.on { border-color: var(--accent, var(--cyan)); box-shadow: 0 0 18px color-mix(in srgb, var(--accent, var(--cyan)) 22%, transparent); }
+  .stat b { display: block; font: 700 28px 'Orbitron', monospace; color: var(--accent, var(--cyan)); line-height: 1.1; }
+  .stat span { font-size: 13px; letter-spacing: 1.5px; color: var(--muted); text-transform: uppercase; }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: rgba(9,22,40,.75); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    padding: 6px 13px; border-radius: 20px; cursor: pointer; color: var(--muted); background: var(--card);
+    border: 1px solid var(--line); transition: .2s;
+  }
+  .chip:hover { color: var(--cyan); border-color: var(--cyan); }
+  .chip.on { color: var(--cyan); border-color: var(--cyan); background: rgba(0,229,255,.08); box-shadow: 0 0 10px rgba(0,229,255,.12); }
+  .chip i { font-style: normal; opacity: .65; margin-left: 4px; font-size: 13px; }
+  .sep { width: 1px; align-self: stretch; background: var(--line); }
+  .filters select, .filters input { padding: 7px 11px; color: var(--text); background: #071222; border: 1px solid var(--line); border-radius: 9px; }
+  .filters input[type=search] { flex: 1 1 160px; min-width: 120px; }
+  .summary { margin: 14px 2px 10px; color: var(--muted); font-size: 14px; letter-spacing: 1px; }
+
+  .report {
+    position: relative; margin-bottom: 12px; padding: 14px 16px 12px 20px; border-radius: 14px; overflow: hidden;
+    background: var(--panel); border: 1px solid var(--line); transition: .2s;
+  }
+  .report::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--accent); }
+  .report:hover { border-color: var(--line-hi); box-shadow: 0 0 22px rgba(0,229,255,.06); }
+  .report.resolved { opacity: .6; }
+  .report[data-kind=report] { --accent: var(--red); }
+  .report[data-kind=suggestion] { --accent: var(--yellow); }
+  .report[data-kind=other] { --accent: var(--blue); }
+  .top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .badge { padding: 2px 10px; border-radius: 20px; font-size: 13px; font-weight: 700; letter-spacing: 1px; border: 1px solid; }
+  .kind { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  .state-new { color: var(--green); border-color: rgba(0,230,118,.4); background: rgba(0,230,118,.08); }
+  .state-resolved { color: var(--dim); border-color: var(--line); }
+  .when { margin-left: auto; color: var(--dim); font-size: 14px; }
+  .where { color: var(--muted); font-size: 14px; margin-bottom: 6px; }
+  .mod { display: inline-block; margin-left: 6px; padding: 0 9px; border-radius: 6px; background: var(--card); border: 1px solid var(--line); color: var(--text); }
+  .text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 17px; margin: 8px 0; }
+  .contact { color: var(--muted); font-size: 14px; }
+  .contact b { color: var(--cyan); font-weight: 600; user-select: all; }
+  .actions { display: flex; gap: 8px; margin-top: 10px; }
+  .actions .btn { padding: 5px 12px; font-size: 14px; }
+  .actions .del:hover { color: var(--red); border-color: var(--red); }
+  .empty { text-align: center; padding: 46px 12px; color: var(--dim); border: 1px dashed var(--line); border-radius: 14px; }
+  .empty b { display: block; font: 700 18px 'Orbitron', monospace; color: var(--muted); margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">GradeX<small>REPORTS &amp; SUGGESTIONS</small></div>
+    <nav>
+      <a href="./">Calculator</a>
+      <a href="editor.html">Editors</a>
+      <span id="who" class="when" hidden></span>
+      <button type="button" class="btn" id="logout" hidden>Sign out</button>
+    </nav>
+  </header>
+
+  <p id="msg" role="status" hidden></p>
+  <p id="not-configured" class="gate" hidden>Firebase is not set up yet (see SETUP.md).</p>
+
+  <form id="login" class="gate" hidden>
+    <h2>OWNER SIGN-IN</h2>
+    <input id="username" placeholder="Username" autocomplete="username" autocapitalize="none" required>
+    <input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
+    <button class="btn main">Sign in</button>
+  </form>
+
+  <section id="board" hidden>
+    <div class="stats" id="stats"></div>
+
+    <div class="filters">
+      <div class="chips" id="f-kind"></div>
+      <div class="sep"></div>
+      <div class="chips" id="f-status"></div>
+      <select id="f-faculty" aria-label="Faculty"></select>
+      <select id="f-sort" aria-label="Sort">
+        <option value="new">Newest first</option><option value="old">Oldest first</option>
+      </select>
+      <input id="f-search" type="search" placeholder="Search text, module, field…" aria-label="Search">
+      <button type="button" class="btn" id="refresh" title="Load the latest reports">↻ Refresh</button>
+    </div>
+
+    <p class="summary" id="summary"></p>
+    <div id="list"></div>
+  </section>
+</main>
+<script src="catalog.js"></script>
+<script src="firebase-config.js"></script>
+<script src="reports.js"></script>
+</body>
+</html>

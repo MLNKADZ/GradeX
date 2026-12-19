@@ -27,23 +27,60 @@ service cloud.firestore {
       allow list, write: if isOwner();
     }
 
-    // Changes waiting for approval. An editor can only send their own faculty, year and field.
+    // Changes waiting for approval. An editor can only send for their own faculty and level;
+    // the field and sub-field are written by the editor and checked by the owner when approving.
     match /submissions/{id} {
       allow read: if isOwner() || (signedIn() && (resource == null || resource.data.uid == request.auth.uid));
       allow update, delete: if isOwner();
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
       allow create, update: if signedIn()
-        && id == request.auth.uid + '_' + string(request.resource.data.semester)
+        && id.matches(request.auth.uid + '_.*')
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'pending'
         && editor().active == true
         && request.resource.data.faculty == editor().faculty
         && request.resource.data.year == editor().year
-        && request.resource.data.field == editor().field
+        && request.resource.data.field is string
+        && request.resource.data.field.size() <= 60
+        && request.resource.data.get('subfield', '') is string
+        && request.resource.data.get('subfield', '').size() <= 60
         && request.resource.data.semester is int
         && request.resource.data.modules is list
         && request.resource.data.modules.size() > 0
         && request.resource.data.modules.size() <= 20;
+    }
+
+    // Which login version a username uses (see catalog.js). Anyone can read one name at a time; only the owner writes.
+    match /logins/{name} {
+      allow get: if true;
+      allow list: if false;
+      allow write: if isOwner() && (request.method == 'delete' || (request.resource.data.v is int && request.resource.data.v >= 2 && request.resource.data.v <= 9));
+    }
+
+    // Reports and suggestions: anyone can send one (with strict limits), only the owner can read or manage them.
+    match /reports/{id} {
+      allow read, update, delete: if isOwner();
+      allow create: if request.resource.data.keys().hasOnly(
+            ['kind', 'message', 'module', 'contact', 'faculty', 'year', 'field', 'subfield', 'semester', 'status', 'createdAt'])
+        && request.resource.data.keys().hasAll(['kind', 'message', 'status', 'createdAt'])
+        && request.resource.data.kind in ['report', 'suggestion', 'other']
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 5
+        && request.resource.data.message.size() <= 1000
+        && request.resource.data.status == 'new'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.get('module', '') is string
+        && request.resource.data.get('module', '').size() <= 80
+        && request.resource.data.get('contact', '') is string
+        && request.resource.data.get('contact', '').size() <= 80
+        && request.resource.data.get('faculty', '') is string
+        && request.resource.data.get('faculty', '').size() <= 60
+        && request.resource.data.get('field', '') is string
+        && request.resource.data.get('field', '').size() <= 60
+        && request.resource.data.get('subfield', '') is string
+        && request.resource.data.get('subfield', '').size() <= 60
+        && request.resource.data.get('year', 1) is int
+        && request.resource.data.get('semester', 1) is int;
     }
   }
 }

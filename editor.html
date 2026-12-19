@@ -11,18 +11,23 @@
   h1 { color: #00e5ff; font-size: 22px; }
   h2 { font-size: 17px; margin-top: 28px; }
   a { color: #00e5ff; }
-  input, select, textarea, button { font: inherit; color: inherit; background: #0c1e38; border: 1px solid #24476e; border-radius: 6px; padding: 8px 10px; max-width: 100%; }
+  input, select, button { font: inherit; color: inherit; background: #0c1e38; border: 1px solid #24476e; border-radius: 6px; padding: 8px 10px; max-width: 100%; }
   button { cursor: pointer; margin: 4px 4px 0 0; }
   button.main { background: #2979ff; border-color: #2979ff; color: #fff; }
   :disabled { opacity: .55; }
-  textarea, #req-name { width: 100%; margin-bottom: 8px; }
   .card, .row { border: 1px solid #17304f; border-radius: 10px; padding: 12px; margin-bottom: 10px; background: #091628; }
   .row, .fields, #login { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .fields label { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: #7fb3d3; }
+  .fields label input, .fields label select { font-size: 15px; color: #e0f4ff; }
   .row .en, .row .ar { flex: 1 1 180px; }
   .row .coeff, .row .weight, .fields input[type=number] { width: 70px; }
   .hint { color: #7fb3d3; }
   .good { color: #00e676; }
+  .warn { color: #ffd740; }
+  #import-preview ul { margin: 6px 0; padding-left: 20px; }
   .bad { color: #ff6b81; }
+  .reports-link { display: inline-block; padding: 8px 14px; border: 1px solid #24476e; border-radius: 8px; text-decoration: none; background: #0c1e38; }
+  .reports-link b { color: #ffd740; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -48,36 +53,77 @@
   <section id="form" hidden>
     <h2>Modules and coefficients</h2>
     <div class="fields">
-      <label>Faculty <input id="f-faculty" maxlength="60"></label>
+      <label>Faculty
+        <select id="f-faculty"></select>
+        <input id="f-faculty-other" maxlength="60" placeholder="Type the faculty name" hidden>
+      </label>
       <label>Level <select id="f-year">
         <option value="1">L1</option><option value="2">L2</option><option value="3">L3</option>
         <option value="4">M1</option><option value="5">M2</option></select></label>
-      <label>Field <input id="f-field" maxlength="60" placeholder="none"></label>
+      <label>Field name <input id="f-field" maxlength="60" placeholder="e.g. Microbiology" list="dl-fields" autocomplete="off"></label>
+      <label>Sub-field (optional) <input id="f-subfield" maxlength="60" placeholder="e.g. Applied biochemistry" list="dl-subfields" autocomplete="off"></label>
       <label>Semester <input id="f-semester" type="number" min="1" max="14" value="1"></label>
     </div>
+    <datalist id="dl-fields"></datalist>
+    <datalist id="dl-subfields"></datalist>
+    <p class="hint">Write the field exactly as students should read it. Pick a suggestion if it already exists, so it is not created twice.
+      Leave the sub-field empty when the field has none; use it where a field divides, for example Master Biochemistry into Applied biochemistry, Pharmacotoxicology and Immunology.</p>
     <p id="form-note" class="hint"></p>
     <div id="rows"></div>
     <button type="button" id="add-row">+ Add module</button>
+    <button type="button" id="reload-rows">Reload what students see</button>
     <button type="button" class="main" id="save">Send for approval</button>
   </section>
 
   <section id="owner-panel" hidden>
+    <h2>Student reports and suggestions</h2>
+    <p><a class="reports-link" href="reports.html">Open the reports page <b id="report-count"></b></a></p>
+
     <h2>Waiting for your approval</h2><div id="pending"></div>
     <h2>Create an account</h2>
     <form id="new-account" class="card fields" autocomplete="off">
       <input id="n-name" placeholder="Username, e.g. PAL3" maxlength="20" pattern="[A-Za-z0-9_\-]{2,20}" title="2 to 20 letters, digits, - or _" required>
       <input id="n-password" placeholder="Password (8+ characters)" minlength="8" autocomplete="off" required>
-      <input id="n-faculty" value="SNV" maxlength="60" aria-label="Faculty" required>
+      <button type="button" id="gen-password">Generate password</button>
+      <select id="n-faculty" aria-label="Faculty"></select>
+      <input id="n-faculty-other" maxlength="60" placeholder="Type the faculty name" aria-label="Other faculty" hidden>
       <select id="n-year" aria-label="Level" required><option value="">Level…</option>
         <option value="1">L1</option><option value="2">L2</option><option value="3">L3</option>
         <option value="4">M1</option><option value="5">M2</option></select>
-      <input id="n-field" placeholder="Field, e.g. PAL" maxlength="60">
+      <input id="n-field" placeholder="Default field (the editor can change it)" maxlength="60">
       <button class="main">Create account</button>
     </form>
+    <div class="card" id="creds-card" hidden>
+      <b>Credentials created in this session: <span id="creds-count">0</span></b>
+      <p class="hint">Passwords cannot be read back from Firebase once an account exists. Download this file now and keep it somewhere private on your computer.
+        Do not put it in the GradeX repository: the repository is public.</p>
+      <button type="button" class="main" id="dl-creds">Download credentials file (.csv)</button>
+    </div>
+    <h2>Accounts file</h2>
+    <div class="card" id="accounts-file">
+      <p class="hint">Manage every account from one spreadsheet file, <b>accounts.csv</b>, kept in the main folder of the project on your computer.
+        Columns: username, faculty, level (L1, L2, L3, M1, M2), field, active (yes or no), password (only needed for new accounts; leave it empty and one is generated).
+        Download the current list, edit it in Excel or any editor, then import it back: new rows create accounts, changed rows update them, and active = no removes access.
+        Accounts missing from the file are left alone.</p>
+      <button type="button" id="dl-accounts">Download accounts.csv</button>
+      <button type="button" id="pick-accounts">Import accounts file…</button>
+      <input type="file" id="import-accounts" accept=".csv,text/csv,text/plain" hidden>
+      <div id="import-preview" hidden></div>
+    </div>
     <h2>Accounts</h2><div id="editors"></div>
+
+    <h2>Approved catalog file</h2>
+    <div class="card" id="file-card">
+      <p id="file-status" class="hint"></p>
+      <ul id="file-changes"></ul>
+      <button type="button" class="main" id="dl-approved">Download approved-catalog.js</button>
+      <p class="hint">Everything you approve is saved in Firebase straight away. This file is the copy kept in the code:
+        put the downloaded file in the main folder of the project, replacing the old one, and commit it to GitHub.</p>
+    </div>
     <h2>Published by editors or you</h2><div id="live"></div>
   </section>
 </main>
+<script src="approved-catalog.js"></script>
 <script src="catalog.js"></script>
 <script src="firebase-config.js"></script>
 <script src="editor.js"></script>
