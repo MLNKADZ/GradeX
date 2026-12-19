@@ -3,3 +3,8 @@ credentials*.csv
 gradex-credentials*.csv
 *.credentials
 accounts.csv
+
+# Telegram bot: files the bot creates next to app.py (never commit a real bot token either)
+bot/catalog_cache.json
+bot/app.py.bak
+bot/.env

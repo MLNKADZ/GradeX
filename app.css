@@ -213,3 +213,6 @@ dialog .row.end { justify-content: flex-end; margin-top: 14px; }
   .brand { font-size: 26px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+.report .tg { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; flex-wrap: wrap; }
+.report .tg img { border-radius: 50%; border: 1px solid var(--line-hi); object-fit: cover; }

@@ -77,7 +77,8 @@ service cloud.firestore {
     match /reports/{id} {
       allow read, update, delete: if isOwner();
       allow create: if request.resource.data.keys().hasOnly(
-            ['kind', 'message', 'module', 'contact', 'faculty', 'year', 'field', 'subfield', 'semester', 'status', 'createdAt'])
+            ['kind', 'message', 'module', 'contact', 'faculty', 'year', 'field', 'subfield', 'semester', 'status', 'createdAt',
+             'source', 'tgName', 'tgUsername', 'tgPhoto'])
         && request.resource.data.keys().hasAll(['kind', 'message', 'status', 'createdAt'])
         && request.resource.data.kind in ['report', 'suggestion', 'other']
         && request.resource.data.message is string
@@ -96,7 +97,15 @@ service cloud.firestore {
         && request.resource.data.get('subfield', '') is string
         && request.resource.data.get('subfield', '').size() <= 60
         && request.resource.data.get('year', 1) is int
-        && request.resource.data.get('semester', 1) is int;
+        && request.resource.data.get('semester', 1) is int
+        // reports sent by the Telegram bot: who sent it (name or @username) and a small profile picture
+        && request.resource.data.get('source', 'telegram') == 'telegram'
+        && request.resource.data.get('tgName', '') is string
+        && request.resource.data.get('tgName', '').size() <= 60
+        && request.resource.data.get('tgUsername', '') is string
+        && request.resource.data.get('tgUsername', '').size() <= 40
+        && request.resource.data.get('tgPhoto', '') is string
+        && request.resource.data.get('tgPhoto', '').size() <= 40000;
     }
   }
 }
