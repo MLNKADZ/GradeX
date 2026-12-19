@@ -1426,6 +1426,48 @@ body:has(#live-preview:not([hidden])) #scroll-top-btn { bottom:92px; }
 #live-value.pass, #live-value.pass + #live-status { color:#00e676; }
 #live-value.warn, #live-value.warn + #live-status { color:#ffd740; }
 #live-value.fail, #live-value.fail + #live-status { color:#ff1744; }
+
+/* ===== REPORT / SUGGESTION ===== */
+.report-bar { margin-top: 28px; text-align: center; }
+.report-open {
+  background: transparent; color: var(--text-secondary); font: 600 14px 'Rajdhani', sans-serif; letter-spacing: 1px;
+  border: 1px dashed rgba(0,229,255,0.3); border-radius: var(--radius); padding: 10px 18px; cursor: pointer;
+  transition: var(--transition);
+}
+.report-open:hover { color: var(--accent-cyan); border-color: var(--accent-cyan); box-shadow: 0 0 14px rgba(0,229,255,0.12); }
+body.rtl .report-open, body.rtl #report-dialog { font-family: 'Cairo', sans-serif; }
+#report-dialog {
+  margin: auto; width: min(520px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto;
+  background: var(--bg-panel); color: var(--text-primary); border: 1px solid var(--border-glow);
+  border-radius: var(--radius-lg); padding: 22px; box-shadow: 0 0 40px rgba(0,229,255,0.12);
+  font-family: 'Rajdhani', sans-serif;
+}
+#report-dialog::backdrop { background: rgba(3,8,16,0.82); backdrop-filter: blur(3px); }
+#report-dialog h3 { font: 700 15px 'Orbitron', monospace; letter-spacing: 2px; color: var(--accent-cyan); margin-bottom: 14px; }
+.rp-kinds { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.rp-kind input { position: absolute; opacity: 0; pointer-events: none; }
+.rp-kind span {
+  display: inline-block; padding: 8px 14px; border-radius: 20px; cursor: pointer; font-weight: 600; font-size: 14px;
+  background: var(--bg-card); border: 1px solid var(--border-glow); color: var(--text-secondary); transition: var(--transition);
+}
+.rp-kind input:checked + span { color: var(--accent-cyan); border-color: var(--accent-cyan); box-shadow: 0 0 10px rgba(0,229,255,0.15); }
+.rp-kind input:focus-visible + span { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+.rp-context { font-size: 13px; color: var(--text-muted); margin-bottom: 10px; }
+.rp-label { display: block; font-size: 12px; letter-spacing: 1px; color: var(--text-secondary); margin: 10px 0 4px; }
+.rp-field {
+  width: 100%; background: var(--bg-input); color: var(--text-primary); border: 1px solid var(--border-glow);
+  border-radius: 8px; padding: 9px 11px; font: 500 15px 'Rajdhani', sans-serif; resize: vertical;
+}
+body.rtl .rp-field { font-family: 'Cairo', sans-serif; }
+.rp-field:focus { outline: none; border-color: var(--accent-cyan); box-shadow: 0 0 8px rgba(0,229,255,0.15); }
+.rp-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.rp-status { min-height: 20px; margin-top: 10px; font-size: 14px; color: var(--accent-green); }
+.rp-status.bad { color: var(--accent-red); }
+.rp-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; }
+.rp-cancel, .rp-send { font: 700 14px 'Rajdhani', sans-serif; letter-spacing: 1px; border-radius: 8px; padding: 9px 18px; cursor: pointer; }
+.rp-cancel { background: transparent; color: var(--text-secondary); border: 1px solid var(--border-glow); }
+.rp-send { background: linear-gradient(135deg, var(--accent-blue), var(--accent-violet)); color: #fff; border: 0; }
+.rp-send:disabled { opacity: .55; cursor: wait; }
 </style>
 </head>
 <body>
@@ -1541,6 +1583,11 @@ body:has(#live-preview:not([hidden])) #scroll-top-btn { bottom:92px; }
       <div class="btn-group" id="field-btns"></div>
     </div>
 
+    <div class="select-panel" id="panel-subfield" style="display:none">
+      <h2 id="label-choose-sub">🔹 CHOOSE SUB-FIELD</h2>
+      <div class="btn-group" id="subfield-btns"></div>
+    </div>
+
     <div class="select-panel" id="panel-semester" style="display:none">
       <h2 id="label-choose-sem">📚 CHOOSE SEMESTER</h2>
       <div class="btn-group" id="semester-btns"></div>
@@ -1558,6 +1605,10 @@ body:has(#live-preview:not([hidden])) #scroll-top-btn { bottom:92px; }
     </div>
 
     <div id="results-area"></div>
+
+    <div class="report-bar" id="report-bar" hidden>
+      <button type="button" class="report-open" id="btn-report" onclick="openReport()">⚑ <span id="report-open-text">Report a problem or suggest something</span></button>
+    </div>
 
   </div><!-- end section-calculator -->
 
@@ -1693,9 +1744,34 @@ body:has(#live-preview:not([hidden])) #scroll-top-btn { bottom:92px; }
 
 </div>
 
+<dialog id="report-dialog" aria-labelledby="rp-title">
+  <form id="report-form" autocomplete="off" novalidate>
+    <h3 id="rp-title">Report or suggest</h3>
+    <div class="rp-kinds" role="radiogroup">
+      <label class="rp-kind"><input type="radio" name="rp-kind" value="report" checked><span id="rp-kind-report">⚠ Report</span></label>
+      <label class="rp-kind"><input type="radio" name="rp-kind" value="suggestion"><span id="rp-kind-suggestion">💡 Suggestion</span></label>
+      <label class="rp-kind"><input type="radio" name="rp-kind" value="other"><span id="rp-kind-other">💬 Other</span></label>
+    </div>
+    <p class="rp-context" id="rp-context"></p>
+    <label class="rp-label" for="rp-module" id="rp-module-label">Module (optional)</label>
+    <select class="rp-field" id="rp-module"></select>
+    <label class="rp-label" for="rp-message" id="rp-message-label">What is wrong, or what would you like to see?</label>
+    <textarea class="rp-field" id="rp-message" rows="5" minlength="5" maxlength="1000" required></textarea>
+    <label class="rp-label" for="rp-contact" id="rp-contact-label">Contact (optional)</label>
+    <input class="rp-field" id="rp-contact" maxlength="80">
+    <input class="rp-trap" id="rp-website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="rp-status" id="rp-status" role="status"></p>
+    <div class="rp-actions">
+      <button type="button" class="rp-cancel" id="rp-cancel" onclick="closeReport()">Cancel</button>
+      <button type="submit" class="rp-send" id="rp-send">Send</button>
+    </div>
+  </form>
+</dialog>
+
 <button class="scroll-top" id="scroll-top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
 <div class="toast" id="toast"></div>
 
+<script src="approved-catalog.js"></script>
 <script src="catalog.js"></script>
 <script src="firebase-config.js"></script>
 <script>
@@ -1711,6 +1787,8 @@ const T = {
     snv:             '🧬 SNV — Natural & Life Sciences',
     chooseYear:      '📅 CHOOSE YEAR',
     chooseField:     '🔬 CHOOSE FIELD',
+    chooseSub:       '🔹 CHOOSE SUB-FIELD',
+    general:         '📘 General',
     chooseSem:       '📚 CHOOSE SEMESTER',
     year1:           '🎓 Year 1',
     year: 'Year', master: 'Master', semester: 'Semester', custom: '⚙️ Custom', commonCore: '📘 Common core',
@@ -1752,6 +1830,8 @@ const T = {
     snv:             '🧬 SNV — علوم الطبيعة والحياة',
     chooseYear:      '📅 اختر السنة',
     chooseField:     '🔬 اختر التخصص',
+    chooseSub:       '🔹 اختر الفرع',
+    general:         '📘 عام',
     chooseSem:       '📚 اختر الفصل',
     year1:           '🎓 السنة الأولى',
     year: 'السنة', master: 'ماستر', semester: 'السداسي', custom: '⚙️ مخصص', commonCore: '📘 جذع مشترك',
@@ -1919,6 +1999,7 @@ function applyTranslations() {
   document.getElementById('label-choose-faculty').textContent = t('chooseFaculty');
   document.getElementById('label-choose-year').textContent   = t('chooseYear');
   document.getElementById('label-choose-field').textContent  = t('chooseField');
+  document.getElementById('label-choose-sub').textContent    = t('chooseSub');
   document.getElementById('label-choose-sem').textContent    = t('chooseSem');
   const fTitle = document.getElementById('form-title-text');
   if(fTitle) fTitle.textContent = t('enterScores');
@@ -1932,12 +2013,13 @@ function applyTranslations() {
   if(state.isCustom && builtCustom) renderCustomGrid();
   restoreInputs(typed);
   applyCreditsTranslations();
+  applyReportTranslations();
 }
 
 // ============================================================
 //  STATE
 // ============================================================
-let state = { faculty: null, year: null, field: null, semester: null, isCustom: false };
+let state = { faculty: null, year: null, field: null, subfield: null, semester: null, isCustom: false };
 let currentResults = null;
 
 // ============================================================
@@ -1955,7 +2037,7 @@ function programsFor(filter) {
   return Object.values(CATALOG).filter(p => Object.entries(filter).every(([k,v]) => p[k] === v));
 }
 function currentProgram() {
-  return CATALOG[programId(state.faculty, state.year, state.field || '', state.semester)];
+  return CATALOG[programId(state.faculty, state.year, state.field || '', state.semester, state.subfield || '')];
 }
 function currentModules() { const p = currentProgram(); return p ? p.modules : []; }
 
@@ -1988,7 +2070,11 @@ function renderSelectors() {
   const fields = uniq(inYear.map(p => p.field)).sort();
   choiceButtons('field-btns', fields.map(f => [f, fieldLabel(f)]), state.field, selectField);
   if(state.field === null) return;
-  const sems = inYear.filter(p => p.field === state.field).map(p => p.semester).sort((a,b) => a-b);
+  const inField = inYear.filter(p => p.field === state.field);
+  const subs = uniq(inField.map(p => p.subfield)).sort();
+  choiceButtons('subfield-btns', subs.map(s => [s, s ? '🔹 ' + s : t('general')]), state.subfield, selectSubfield);
+  if(state.subfield === null) return;
+  const sems = inField.filter(p => p.subfield === state.subfield).map(p => p.semester).sort((a,b) => a-b);
   choiceButtons('semester-btns', sems.map(n => [n, `${t('semester')} ${n}`]), state.semester, selectSemester);
 }
 
@@ -2007,10 +2093,10 @@ function hideFrom(ids) {
 }
 
 function selectFaculty(faculty) {
-  state = { faculty, year: null, field: null, semester: null, isCustom: faculty === 'Custom' };
+  state = { faculty, year: null, field: null, subfield: null, semester: null, isCustom: faculty === 'Custom' };
   updateStepDot(1, 'done');
   updateStepDot(2, 'active');
-  hideFrom(['panel-year','panel-field','panel-semester','panel-custom','form-panel']);
+  hideFrom(['panel-year','panel-field','panel-subfield','panel-semester','panel-custom','form-panel']);
   builtCustom = null;
   customDraft = {};
   document.getElementById('modules-grid').innerHTML = '';
@@ -2026,26 +2112,43 @@ function selectFaculty(faculty) {
 function selectYear(year) {
   state.year = year;
   state.field = null;
+  state.subfield = null;
   state.semester = null;
   updateStepDot(2, 'done');
   updateStepDot(3, 'active');
-  hideFrom(['panel-field','panel-semester','form-panel']);
+  hideFrom(['panel-field','panel-subfield','panel-semester','form-panel']);
   const fields = uniq(programsFor({ faculty: state.faculty, year }).map(p => p.field));
-  if(fields.length === 1 && fields[0] === '') {
-    state.field = '';
-    document.getElementById('panel-semester').style.display = 'block';
-  } else {
-    document.getElementById('panel-field').style.display = 'block';
-  }
+  if(fields.length === 1 && fields[0] === '') enterField('');
+  else document.getElementById('panel-field').style.display = 'block';
   renderSelectors();
 }
 
-function selectField(field) {
+// Once a field is known: skip the sub-field step when the field has none
+function enterField(field) {
   state.field = field;
   state.semester = null;
+  const subs = uniq(programsFor({ faculty: state.faculty, year: state.year, field }).map(p => p.subfield));
+  if(subs.length === 1 && subs[0] === '') {
+    state.subfield = '';
+    document.getElementById('panel-semester').style.display = 'block';
+  } else {
+    state.subfield = null;
+    document.getElementById('panel-subfield').style.display = 'block';
+  }
+}
+
+function selectField(field) {
   updateStepDot(3, 'done');
   updateStepDot(4, 'active');
-  hideFrom(['form-panel']);
+  hideFrom(['panel-subfield','panel-semester','form-panel']);
+  enterField(field);
+  renderSelectors();
+}
+
+function selectSubfield(subfield) {
+  state.subfield = subfield;
+  state.semester = null;
+  hideFrom(['panel-semester','form-panel']);
   document.getElementById('panel-semester').style.display = 'block';
   renderSelectors();
 }
@@ -2063,7 +2166,7 @@ function selectSemester(sem) {
 }
 
 function getPathKey() {
-  const parts = [state.faculty === 'SNV' ? '' : state.faculty, state.year > 3 ? `Master ${state.year - 3}` : `Year ${state.year}`, state.field].filter(Boolean);
+  const parts = [state.faculty === 'SNV' ? '' : state.faculty, state.year > 3 ? `Master ${state.year - 3}` : `Year ${state.year}`, state.field, state.subfield].filter(Boolean);
   return `${parts.join(' ')} — Semester ${state.semester}`;
 }
 
@@ -2428,7 +2531,7 @@ function calculate() {
   const totalCoeff = moduleScores.reduce((s,m)=>s+m.coeff,0);
   const overall = moduleScores.reduce((s,m)=>s+m.score*m.coeff,0) / totalCoeff;
 
-  currentResults = { pathKey, faculty: state.faculty, year: state.year, field: state.field, semester: state.semester, moduleScores, overall };
+  currentResults = { pathKey, faculty: state.faculty, year: state.year, field: state.field, subfield: state.subfield, semester: state.semester, moduleScores, overall };
   updateStepDot(5, 'done');
   renderResults(currentResults);
   setTimeout(()=>{ document.getElementById('results-area').scrollIntoView({behavior:'smooth',block:'start'}); },100);
@@ -2677,6 +2780,109 @@ function exportImage() {
 
 
 // ============================================================
+//  REPORTS AND SUGGESTIONS
+// ============================================================
+const RT = {
+  en: {
+    open: 'Report a problem or suggest something', title: 'REPORT OR SUGGEST',
+    report: '⚠ Report', suggestion: '💡 Suggestion', other: '💬 Other',
+    module: 'Module (optional)', whole: 'Whole semester / not about one module',
+    message: 'What is wrong, or what would you like to see?', contact: 'Contact (optional)',
+    contactPh: 'Telegram or email, only if you want a reply', send: 'SEND', cancel: 'Cancel',
+    about: 'About:', general: 'General (no semester chosen)', sending: 'Sending…',
+    thanks: '✅ Thank you, it was sent.', fail: 'Could not send it. Check your connection and try again.',
+    wait: 'Please wait a minute before sending another one.', short: 'Write at least a few words.',
+  },
+  ar: {
+    open: 'أبلغ عن مشكلة أو اقترح شيئاً', title: 'بلاغ أو اقتراح',
+    report: '⚠ بلاغ', suggestion: '💡 اقتراح', other: '💬 أخرى',
+    module: 'المادة (اختياري)', whole: 'الفصل كاملاً / لا تخص مادة واحدة',
+    message: 'ما الخطأ، أو ماذا تريد أن تراه؟', contact: 'للتواصل (اختياري)',
+    contactPh: 'تيليغرام أو بريد، فقط إن أردت رداً', send: 'إرسال', cancel: 'إلغاء',
+    about: 'بخصوص:', general: 'عام (لم يتم اختيار فصل)', sending: 'جارٍ الإرسال…',
+    thanks: '✅ شكراً، تم الإرسال.', fail: 'تعذّر الإرسال. تحقق من الاتصال وحاول مجدداً.',
+    wait: 'انتظر دقيقة قبل إرسال رسالة أخرى.', short: 'اكتب بضع كلمات على الأقل.',
+  },
+};
+const rt = k => RT[currentLang][k] || RT.en[k];
+const REPORT_COOLDOWN_MS = 60000;
+
+function applyReportTranslations() {
+  const set = (id, key) => { const el = document.getElementById(id); if(el) el.textContent = rt(key); };
+  set('report-open-text', 'open'); set('rp-title', 'title');
+  set('rp-kind-report', 'report'); set('rp-kind-suggestion', 'suggestion'); set('rp-kind-other', 'other');
+  set('rp-module-label', 'module'); set('rp-message-label', 'message'); set('rp-contact-label', 'contact');
+  set('rp-send', 'send'); set('rp-cancel', 'cancel');
+  document.getElementById('rp-contact').placeholder = rt('contactPh');
+  const dialog = document.getElementById('report-dialog');
+  if(dialog.open) fillReportContext();
+}
+
+// What the report is about: the semester on screen, and one of its modules if the student picks one
+function reportTarget() {
+  const p = state.semester && !state.isCustom ? currentProgram() : null;
+  return p || null;
+}
+
+function fillReportContext() {
+  const p = reportTarget();
+  const sel = document.getElementById('rp-module');
+  const kept = sel.value;
+  sel.textContent = '';
+  sel.append(new Option(rt('whole'), ''));
+  if(p) p.modules.forEach(m => sel.append(new Option(currentLang === 'ar' ? m.labelAr : m.labelEn, m.labelEn)));
+  sel.value = [...sel.options].some(o => o.value === kept) ? kept : '';
+  sel.disabled = !p;
+  document.getElementById('rp-context').textContent = p
+    ? `${rt('about')} ${(p.faculty === 'SNV' ? '' : p.faculty + ' · ') + yearLabel(p.year)}${p.field ? ' · ' + p.field : ''}${p.subfield ? ' · ' + p.subfield : ''} · ${t('semester')} ${p.semester}`
+    : rt('general');
+}
+
+function openReport() {
+  const status = document.getElementById('rp-status');
+  status.textContent = ''; status.className = 'rp-status';
+  document.getElementById('rp-send').disabled = false;
+  fillReportContext();
+  document.getElementById('report-dialog').showModal();
+  document.getElementById('rp-message').focus();
+}
+
+function closeReport() { document.getElementById('report-dialog').close(); }
+
+async function sendReportForm(e) {
+  e.preventDefault();
+  const status = document.getElementById('rp-status');
+  const say = (text, bad) => { status.textContent = text; status.className = 'rp-status' + (bad ? ' bad' : ''); };
+  const message = document.getElementById('rp-message').value.trim();
+  if(message.length < 5) return say(rt('short'), true);
+  let last = 0;
+  try { last = +localStorage.getItem('gradex-report-ts') || 0; } catch(err) {}
+  if(Date.now() - last < REPORT_COOLDOWN_MS) return say(rt('wait'), true);
+
+  const p = reportTarget();
+  const data = {
+    kind: document.querySelector('input[name="rp-kind"]:checked').value,
+    message,
+    module: document.getElementById('rp-module').value,
+    contact: document.getElementById('rp-contact').value.trim(),
+    ...(p ? { faculty: p.faculty, year: p.year, field: p.field, subfield: p.subfield, semester: p.semester } : {}),
+  };
+  const send = document.getElementById('rp-send');
+  send.disabled = true; say(rt('sending'));
+  try {
+    // the hidden box is for bots: they fill it, people never see it
+    if(!document.getElementById('rp-website').value) await submitReport(window.GRADEX_FIREBASE, data);
+    try { localStorage.setItem('gradex-report-ts', String(Date.now())); } catch(err) {}
+    say(rt('thanks'));
+    document.getElementById('rp-message').value = '';
+    setTimeout(() => { if(document.getElementById('report-dialog').open) closeReport(); }, 1400);
+  } catch(err) {
+    console.warn('Report not sent', err);
+    send.disabled = false; say(rt('fail'), true);
+  }
+}
+
+// ============================================================
 //  UI HELPERS
 // ============================================================
 function switchTab(tab) {
@@ -2740,7 +2946,7 @@ function updateStepDot(n, st) {
 }
 
 function resetAll() {
-  state = { faculty: null, year: null, field: null, semester: null, isCustom: false };
+  state = { faculty: null, year: null, field: null, subfield: null, semester: null, isCustom: false };
   currentResults = null;
   builtCustom = null;
   customDraft = {};
@@ -2748,6 +2954,7 @@ function resetAll() {
   document.querySelectorAll('.choice-btn').forEach(b=>b.classList.remove('selected'));
   document.getElementById('panel-year').style.display     = 'none';
   document.getElementById('panel-field').style.display    = 'none';
+  document.getElementById('panel-subfield').style.display = 'none';
   document.getElementById('panel-semester').style.display = 'none';
   document.getElementById('panel-custom').style.display   = 'none';
   document.getElementById('form-panel').style.display     = 'none';
@@ -2779,6 +2986,8 @@ document.addEventListener('DOMContentLoaded', () => {
   grid.insertAdjacentHTML('afterend', `<div id="live-preview" aria-live="polite" hidden>
     <span id="live-count"></span><span id="live-label"></span><strong id="live-value"></strong><span id="live-status"></span><span id="live-need"></span></div>`);
   grid.addEventListener('input', updatePreview);
+  document.getElementById('report-form').addEventListener('submit', sendReportForm);
+  document.getElementById('report-bar').hidden = !window.GRADEX_FIREBASE; // reports need the Firebase project
   setLang(currentLang);
   applyCreditsTranslations();
   refreshCatalog();

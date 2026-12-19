@@ -1,0 +1,5 @@
+# Never commit login details: this repository is public
+credentials*.csv
+gradex-credentials*.csv
+*.credentials
+accounts.csv
