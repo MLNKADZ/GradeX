@@ -395,12 +395,22 @@ function renderReports() {
   $('r-faculty').value = rf.faculty; $('r-sort').value = rf.sort;
   const text = rf.text.toLowerCase();
   const shown = reports.filter(r => (rf.kind === 'all' || r.kind === rf.kind) && (rf.status === 'all' || (rf.status === 'new') === fresh(r))
-      && (!rf.faculty || r.faculty === rf.faculty) && (!text || [r.message, r.module, r.contact, placeOf(r)].join(' ').toLowerCase().includes(text)))
+      && (!rf.faculty || r.faculty === rf.faculty) && (!text || [r.message, r.module, r.contact, placeOf(r), r.source === 'telegram' ? '#telegram ' + (r.tgUsername || '') + ' ' + (r.tgName || '') : ''].join(' ').toLowerCase().includes(text)))
     .sort((a, b) => rf.sort === 'old' ? millis(a.createdAt) - millis(b.createdAt) : millis(b.createdAt) - millis(a.createdAt));
   $('r-summary').textContent = `${shown.length} of ${reports.length} shown`;
   $('r-list').textContent = '';
   if(!shown.length) { $('r-list').append(el('div', { className: 'empty' }, el('b', { textContent: reports.length ? 'Nothing matches' : 'No reports yet' }), reports.length ? 'Try removing a filter.' : 'Reports and suggestions from the calculator will appear here.')); return; }
   $('r-list').append(...shown.map(reportCard));
+}
+
+// A report that came from the Telegram bot: #Telegram, @username (or name) and the profile picture
+function telegramSender(r) {
+  const photo = typeof r.tgPhoto === 'string' && /^[A-Za-z0-9+/=]{20,}$/.test(r.tgPhoto) ? r.tgPhoto : '';   // only plain base64 becomes an image
+  const who = r.tgUsername ? '@' + r.tgUsername : (r.tgName || 'Unknown');
+  return el('div', { className: 'tg' },
+    ...(photo ? [el('img', { src: 'data:image/jpeg;base64,' + photo, alt: '', width: 40, height: 40 })] : []),
+    el('div', {}, el('b', { textContent: who }), ...(r.tgUsername && r.tgName ? [el('span', { className: 'hint', textContent: ' · ' + r.tgName })] : [])),
+    el('span', { className: 'badge kind', textContent: '#TELEGRAM', style: '--accent: var(--cyan)' }));
 }
 
 function reportCard(r) {
@@ -411,6 +421,7 @@ function reportCard(r) {
       el('span', { className: 'badge kind', textContent: `${kind.icon} ${kind.label.replace(/s$/, '')}`.toUpperCase() }),
       el('span', { className: 'badge ' + (isNew ? 'new' : 'done'), textContent: isNew ? 'NEW' : 'RESOLVED' }),
       el('span', { className: 'when', textContent: ago(millis(r.createdAt)) || 'just now', title: millis(r.createdAt) ? new Date(millis(r.createdAt)).toLocaleString() : '' })),
+    ...(r.source === 'telegram' ? [telegramSender(r)] : []),
     el('div', { className: 'where' }, placeOf(r), ...(r.module ? [el('span', { className: 'chipm', textContent: r.module })] : [])),
     el('p', { className: 'text', textContent: r.message, dir: 'auto' }),
     ...(r.contact ? [el('p', { className: 'contact hint' }, 'Contact: ', el('b', { textContent: r.contact }))] : []),
