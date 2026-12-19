@@ -44,7 +44,7 @@
 - **Deleted usernames can be created again.** Deleting an account from the list removes its record, but Firebase keeps the login and a web page cannot remove it.
   So when you create a username that was used before, the page picks the next free login version automatically (PAL3, then PAL3.2, then PAL3.3 ...), remembers it in `logins/PAL3`,
   and signing in looks it up. Editors still just type `PAL3`. The old login stays in Firebase but has no access. To remove leftover logins for good, use Firebase console → Authentication → Users.
-- Accounts created before this update have no saved password: reset them as described under *Forgotten password*.
+- Accounts created before this update have no saved password: use **Reset password** on them.
 
 ## Day to day
 - In **Admin → Accounts** you create an account (for example PAL3) and press **Copy login message**: it holds the page link, username and password, ready to paste in WhatsApp for the class chief.
@@ -53,5 +53,5 @@
 - You approve or reject in **Admin → Approvals**. The page shows what changes compared with what students see now. The replaced version is kept in **Programs → History**.
 - Faculty choices are the faculties that already have modules plus the names you approved or added; you can add or remove names in **Admin → Faculties**.
 - **Passwords:** editors can not change their own. In **Admin → Accounts**, **Reset password** gives an editor a new password (a new login for the same username; the old password stops working), and **My password** at the top changes yours.
-- **Forgotten password:** delete that user in Authentication → Users, then create the account again.
+- **Forgotten password:** use **Reset password** on that account (see above).
   Remove the old line under Accounts.
