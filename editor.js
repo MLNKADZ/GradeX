@@ -10,7 +10,7 @@ setStrings({
     mine: 'My programs', send: 'Send for approval', publish: 'Publish now',
     phFaculty: 'Choose or type a faculty', phField: 'Choose or type a field', phSub: 'Choose or type a sub-field',
     otherFaculty: 'Other (type a new faculty name)', otherField: 'Other (type a new field)', otherSub: 'Other (type a sub-field)',
-    newFaculty: 'New faculty: it will be added to the list for everyone. No approval needed.',
+    newFaculty: 'New faculty name: it appears for students only after the owner approves it.',
     semesterN: 'Semester {0}', studentsSee: 'Students will see:', anyFaculty: 'faculty', nofield: '(no field)',
     stLive: 'Live: students see {0} modules here', stNone: 'Nothing is published here yet', stPending: 'Waiting for the owner to approve',
     stRejected: 'Rejected: {0}', stDraft: 'Your unsent draft was restored', noReason: 'no reason given',
@@ -41,7 +41,7 @@ setStrings({
     mine: 'برامجي', send: 'إرسال للموافقة', publish: 'نشر الآن',
     phFaculty: 'اختر أو اكتب الكلية', phField: 'اختر أو اكتب الشعبة', phSub: 'اختر أو اكتب التخصص',
     otherFaculty: 'أخرى (اكتب اسم كلية جديدة)', otherField: 'أخرى (اكتب شعبة جديدة)', otherSub: 'أخرى (اكتب تخصصا)',
-    newFaculty: 'كلية جديدة: ستُضاف للقائمة لدى الجميع. لا تحتاج موافقة.',
+    newFaculty: 'اسم كلية جديد: يظهر للطلبة فقط بعد موافقة المالك.',
     semesterN: 'السداسي {0}', studentsSee: 'سيراها الطلبة هكذا:', anyFaculty: 'الكلية', nofield: '(بدون شعبة)',
     stLive: 'منشور: يرى الطلبة {0} مقياسا هنا', stNone: 'لا شيء منشور هنا بعد', stPending: 'بانتظار موافقة المالك',
     stRejected: 'مرفوض: {0}', stDraft: 'تم استرجاع مسودتك غير المرسلة', noReason: 'بدون سبب',
@@ -326,8 +326,8 @@ async function send() {
   const id = idOf(p), username = loginName(user.email);
   sending = true; $('send').disabled = true; $('send').textContent = t('sending');
   try {
-    await rememberFaculty(fb, db, p.faculty, user.uid, facultyList());
     if(owner) {
+      await rememberFaculty(fb, db, p.faculty, user.uid, facultyList());
       const existing = liveList.find(x => idOf(cleanProgram(x)) === id) || null;
       await publishBatch(fb, db, id, p, { submittedBy: user.uid, submittedByName: username }, existing).commit();
     } else {
@@ -372,7 +372,7 @@ async function load() {
     ready = true; currentId = null; dirty = false;
     let last = null;
     try { last = JSON.parse(localStorage.getItem('gradex-last:' + user.uid)); } catch(e) {}
-    const start = last || { faculty: mine?.faculty || 'SNV', year: mine?.year || 1, field: mine?.field || '', subfield: '', semester: 2 * (mine?.year || 1) - 1 };
+    const start = last || { faculty: mine?.faculty || 'SNV', year: mine?.year || 1, field: mine?.field || '', subfield: '', semester: semestersFor(mine?.year || 1)[0] };
     setTarget(cleanProgram({ ...start, modules: [] }));
   }
 }
@@ -381,8 +381,8 @@ function buildPickers() {
   cFaculty = combo($('c-faculty'), { placeholder: t('phFaculty'), options: facultyList, other: t('otherFaculty'), onchange: () => retarget(true) });
   cField = combo($('c-field'), { placeholder: t('phField'), options: fieldOptions, other: t('otherField'), onchange: () => retarget(true) });
   cSub = combo($('c-subfield'), { placeholder: t('phSub'), options: subOptions, other: t('otherSub'), onchange: () => retarget(true) });
-  pLevel = pills($('p-level'), () => [1, 2, 3, 4, 5].map(y => [y, level(y)]), y => { pSemester.redraw(); pSemester.set(2 * y - 1); retarget(); });
-  pSemester = pills($('p-semester'), () => { const y = pLevel.value || 1; return [2 * y - 1, 2 * y].map(s => [s, t('semesterN', s)]); }, () => retarget());
+  pLevel = pills($('p-level'), () => [1, 2, 3, 4, 5].map(y => [y, level(y)]), y => { pSemester.redraw(); pSemester.set(semestersFor(y)[0]); retarget(); });
+  pSemester = pills($('p-semester'), () => { const y = pLevel.value || 1; return semestersFor(y).map(s => [s, t('semesterN', s)]); }, () => retarget());
 }
 
 // ---- language ----

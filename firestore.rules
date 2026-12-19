@@ -32,14 +32,11 @@ service cloud.firestore {
       allow update: if isMine(uid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastSubmitAt']);
     }
 
-    // Faculty names that editors (or the owner) have added; they appear in everyone's faculty list. No approval needed.
+    // Faculty names. Only the owner writes here (when approving a submission or adding a name by hand), so a name an
+    // editor typed never reaches anyone before the owner has seen it.
     match /faculties/{key} {
       allow read: if signedIn();
-      allow create: if signedIn() && (isOwner() || editor().active == true)
-        && request.resource.data.name is string
-        && request.resource.data.name.size() >= 1
-        && request.resource.data.name.size() <= 60;
-      allow delete: if isOwner();
+      allow write: if isOwner();
     }
 
     // Changes waiting for approval. Editors choose the faculty, level, field and sub-field freely;

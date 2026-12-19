@@ -49,8 +49,8 @@
 ## Day to day
 - In **Admin → Accounts** you create an account (for example PAL3) and press **Copy login message**: it holds the page link, username and password, ready to paste in WhatsApp for the class chief.
   The faculty, level and field you enter there only pre-fill the editor page; editors can choose anything.
-- The editor signs in, picks the faculty (or types a new name under Other, no approval needed), level, field, optional sub-field (for example Master Biochemistry: Applied biochemistry / Pharmacotoxicology / Immunology) and semester, edits the modules and sends them.
+- The editor signs in, picks the faculty (or types a new name under Other; nothing appears for students until you approve it), level, field, optional sub-field (for example Master Biochemistry: Applied biochemistry / Pharmacotoxicology / Immunology) and semester, edits the modules and sends them.
 - You approve or reject in **Admin → Approvals**. The page shows what changes compared with what students see now. The replaced version is kept in **Programs → History**.
-- Faculty choices are the faculties that already have modules plus every name an editor typed; you can add or remove names in **Admin → Faculties**.
+- Faculty choices are the faculties that already have modules plus the names you approved or added; you can add or remove names in **Admin → Faculties**.
 - **Forgotten password:** delete that user in Authentication → Users, then create the account again.
   Remove the old line under Accounts.

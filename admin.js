@@ -81,7 +81,7 @@ function renderApprovals() {
     box.append(el('div', { className: 'card' },
       el('h4', { textContent: place(p) }),
       el('p', { className: 'hint', textContent: `From ${s.username || loginName(s.email || '')} · ${when(s.updatedAt) || 'just now'} · ${p.modules.length} module${p.modules.length === 1 ? '' : 's'}, Σ coeff ${sum(p.modules)}` +
-        (now ? ` · replaces ${now.modules.length} modules (Σ ${sum(now.modules)})` : ' · new program, nothing live here yet') + (newFaculty ? ' · NEW FACULTY NAME' : '') }),
+        (now ? ` · replaces ${now.modules.length} modules (Σ ${sum(now.modules)})` : ' · new program, nothing live here yet') + (newFaculty ? ' · NEW FACULTY NAME: approving adds it for everyone' : '') }),
       el('div', { className: 'diff' }, ...rows.map(([cls, text]) => el('div', { className: cls, textContent: text }))),
       el('div', { className: 'row' },
         button('Approve and publish', async () => {
