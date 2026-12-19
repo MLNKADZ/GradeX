@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GradeX — Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css?v=3">
+</head>
+<body>
+<main class="wide">
+  <header class="top">
+    <div class="brand">GradeX<small>ADMIN</small></div>
+    <nav class="nav">
+      <a class="btn small" href="./">Calculator</a>
+      <a class="btn small" href="editor.html">Editor page</a>
+      <span id="who" class="who" hidden></span>
+      <button type="button" class="btn small" id="logout" hidden>Sign out</button>
+    </nav>
+  </header>
+
+  <p id="msg" class="msg" role="status" hidden></p>
+  <p id="not-configured" class="gate" hidden>Firebase is not set up yet (see SETUP.md).</p>
+
+  <form id="login" class="gate" hidden>
+    <h2>OWNER SIGN-IN</h2>
+    <label class="field"><span>Username</span><input id="username" autocomplete="username" autocapitalize="none" required></label>
+    <label class="field"><span>Password</span><input id="password" type="password" autocomplete="current-password" required></label>
+    <button class="btn main">Sign in</button>
+  </form>
+
+  <div id="app" hidden>
+    <nav class="tabs" id="tabs" aria-label="Sections">
+      <button type="button" class="tab" data-tab="approvals">Approvals<i id="n-approvals" hidden></i></button>
+      <button type="button" class="tab" data-tab="accounts">Accounts</button>
+      <button type="button" class="tab" data-tab="programs">Programs</button>
+      <button type="button" class="tab" data-tab="faculties">Faculties</button>
+      <button type="button" class="tab" data-tab="catalog">Catalog file<i id="n-catalog" hidden></i></button>
+      <button type="button" class="tab" data-tab="reports">Reports<i id="n-reports" hidden></i></button>
+    </nav>
+
+    <!-- Approvals -->
+    <section id="tab-approvals" hidden>
+      <p class="hint" style="margin-bottom:12px">Changes sent by editors. Approving publishes them to students at once and keeps the old version in the program's history.</p>
+      <div id="approvals"></div>
+    </section>
+
+    <!-- Accounts -->
+    <section id="tab-accounts" hidden>
+      <div class="panel">
+        <h3>New editor account</h3>
+        <form id="new-account" novalidate>
+          <div class="grid">
+            <label class="field"><span>Username</span><input id="n-name" placeholder="PAL3" maxlength="20" autocapitalize="characters" autocomplete="off"></label>
+            <label class="field"><span>Password (8+ characters)</span>
+              <div class="row" style="flex-wrap:nowrap"><input id="n-password" minlength="8" autocomplete="off" spellcheck="false"><button type="button" class="btn" id="gen-password">Generate</button></div></label>
+            <div class="field"><span>Faculty (default, the editor can change it)</span><div id="n-faculty"></div></div>
+            <div class="field"><span>Level (default)</span><div id="n-level"></div></div>
+            <label class="field"><span>Field (default, optional)</span><input id="n-field" maxlength="60" autocomplete="off"></label>
+            <label class="field"><span>Note (who is this for?)</span><input id="n-note" maxlength="80" placeholder="Class chief of L3 Microbiology" autocomplete="off"></label>
+          </div>
+          <div class="row" style="margin-top:12px"><button class="btn main">Create account</button></div>
+        </form>
+        <p class="hint" style="margin-top:8px">Faculty, level and field only pre-fill the editor page. Editors choose where their modules go freely.</p>
+      </div>
+
+      <div class="panel" id="creds-card" hidden>
+        <h3>Created in this session (<span id="creds-count">0</span>)</h3>
+        <p class="hint">Passwords can not be read back later. Copy each login message to WhatsApp now, or download the file. Do not close this page before.</p>
+        <div id="creds"></div>
+        <div class="row"><button type="button" class="btn good" id="dl-creds">Download credentials file (.csv)</button></div>
+      </div>
+
+      <div class="panel">
+        <h3>All accounts (<span id="acc-count">0</span>)</h3>
+        <div class="row" style="margin-bottom:10px">
+          <input type="search" id="acc-search" placeholder="Search accounts…" style="flex:1 1 180px;width:auto">
+          <button type="button" class="btn" id="dl-accounts">Download accounts.csv</button>
+          <button type="button" class="btn" id="pick-accounts">Import accounts file…</button>
+          <input type="file" id="import-accounts" accept=".csv,text/csv" hidden>
+        </div>
+        <div id="import-preview" class="card" hidden></div>
+        <div class="tablewrap"><table>
+          <thead><tr><th>Username</th><th>Faculty</th><th>Level</th><th>Field</th><th>Note</th><th>Status</th><th>Created</th><th>Last sent</th><th></th></tr></thead>
+          <tbody id="accounts"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- Programs -->
+    <section id="tab-programs" hidden>
+      <div class="filters">
+        <input type="search" id="pr-search" placeholder="Search programs…">
+        <select id="pr-faculty" aria-label="Faculty"></select>
+        <select id="pr-source" aria-label="Source">
+          <option value="">Any source</option><option value="Live">Live</option><option value="File">File</option><option value="Built-in">Built-in</option>
+        </select>
+        <button type="button" class="btn" id="pr-refresh">↻ Refresh</button>
+      </div>
+      <p class="summary" id="pr-summary"></p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Source</th><th>Faculty</th><th>Level</th><th>Field</th><th>Sub-field</th><th>Sem.</th><th>Modules</th><th>Σ coeff</th><th>Submitted by</th><th>Updated</th><th></th></tr></thead>
+        <tbody id="programs"></tbody>
+      </table></div>
+      <p class="hint" style="margin-top:8px"><b>Live</b> = in Firebase (editable, unpublish, history). <b>File</b> = only in approved-catalog.js. <b>Built-in</b> = inside the code.</p>
+    </section>
+
+    <!-- Faculties -->
+    <section id="tab-faculties" hidden>
+      <div class="panel">
+        <h3>Faculty list</h3>
+        <p class="hint" style="margin-bottom:10px">This is what editors and students pick from. A name appears once it has modules, or when an editor typed it under "Other". Typed names need no approval.</p>
+        <form id="add-faculty" class="row" style="margin-bottom:12px">
+          <input id="fac-name" placeholder="Add a faculty name" maxlength="60" style="flex:1 1 200px;width:auto"><button class="btn">Add</button>
+        </form>
+        <div class="tablewrap"><table>
+          <thead><tr><th>Faculty</th><th>Programs</th><th>Added by editors</th><th></th></tr></thead>
+          <tbody id="faculties"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- Catalog file -->
+    <section id="tab-catalog" hidden>
+      <div class="panel">
+        <h3>approved-catalog.js</h3>
+        <p class="hint" style="margin-bottom:10px">A copy of everything live, kept in the project so students still see it if Firebase is down. After approving, download it, replace the file in the main folder and upload/commit it.</p>
+        <p id="file-status"></p>
+        <ul id="file-changes" class="hint" style="margin:8px 0 12px 20px"></ul>
+        <button type="button" class="btn main" id="dl-approved">Download approved-catalog.js</button>
+      </div>
+    </section>
+
+    <!-- Reports -->
+    <section id="tab-reports" hidden>
+      <div class="stats" id="r-stats"></div>
+      <div class="filters">
+        <div class="pills" id="r-kind"></div><div class="sep"></div><div class="pills" id="r-status"></div>
+        <select id="r-faculty" aria-label="Faculty"></select>
+        <select id="r-sort" aria-label="Sort"><option value="new">Newest first</option><option value="old">Oldest first</option></select>
+        <input id="r-search" type="search" placeholder="Search text, module, field…" aria-label="Search">
+        <button type="button" class="btn" id="r-refresh">↻ Refresh</button>
+      </div>
+      <p class="summary" id="r-summary"></p>
+      <div id="r-list"></div>
+    </section>
+  </div>
+</main>
+
+<script src="catalog.js?v=3"></script>
+<script src="approved-catalog.js?v=3"></script>
+<script src="firebase-config.js?v=3"></script>
+<script src="core.js?v=3"></script>
+<script src="admin.js?v=3"></script>
+</body>
+</html>

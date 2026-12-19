@@ -1,4 +1,4 @@
-// Shared by index.html and editor.html
+// Shared by index.html, editor.html and admin.html
 const FIREBASE_SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
 const CACHE_KEY = 'gradex-published';
 
@@ -96,13 +96,6 @@ const BUILTIN_MODULES = {
   ],
 };
 
-// Choices in the faculty drop-down (editors can also pick "Other" and type a name).
-// Add or remove entries here; faculties that already have published modules are added automatically.
-const FACULTIES = [
-  'SNV', 'ST', 'SM', 'MI', 'SECG', 'Law and Political Science', 'Letters and Languages',
-  'Humanities and Social Sciences', 'Medicine', 'Pharmacy', 'Dentistry', 'STAPS',
-];
-
 // Editors sign in with a username; Firebase needs an email, so one is made up (example.com never receives mail)
 const LOGIN_DOMAIN = '@gradex.example.com';
 // A deleted account leaves its login behind in Firebase (the page cannot remove it), so a username that is created again
@@ -152,7 +145,8 @@ function cleanProgram(p) {
   };
 }
 
-function buildCatalog(published) {
+// The modules that ship inside the code (BUILTIN_MODULES), as programs
+function builtinCatalog() {
   const out = {};
   for(const [name, modules] of Object.entries(BUILTIN_MODULES)) {
     // "Year 3 Biochimie — Semester 5" or, with a sub-field, "Year 4 Biochimie / Applied biochemistry — Semester 7"
@@ -160,6 +154,11 @@ function buildCatalog(published) {
     out[programId('SNV', +year, field, +semester, subfield)] = { faculty: 'SNV', year: +year, field, subfield, semester: +semester,
       modules: modules.map(m => ({ hasBothTd: false, tdWeight: 0.4, ...m })) };
   }
+  return out;
+}
+
+function buildCatalog(published) {
+  const out = builtinCatalog();
   // layers, later ones win: built-in modules, then approved-catalog.js (saved in the repository), then Firebase (live)
   const approved = typeof APPROVED_CATALOG !== 'undefined' ? APPROVED_CATALOG : [];
   for(const raw of [...approved, ...published]) {

@@ -4,128 +4,87 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GradeX — Editors</title>
-<style>
-  * { box-sizing: border-box; }
-  body { margin: 0; padding: 16px; background: #030810; color: #e0f4ff; font: 15px/1.5 system-ui, sans-serif; }
-  main { max-width: 820px; margin: 0 auto; }
-  h1 { color: #00e5ff; font-size: 22px; }
-  h2 { font-size: 17px; margin-top: 28px; }
-  a { color: #00e5ff; }
-  input, select, button { font: inherit; color: inherit; background: #0c1e38; border: 1px solid #24476e; border-radius: 6px; padding: 8px 10px; max-width: 100%; }
-  button { cursor: pointer; margin: 4px 4px 0 0; }
-  button.main { background: #2979ff; border-color: #2979ff; color: #fff; }
-  :disabled { opacity: .55; }
-  .card, .row { border: 1px solid #17304f; border-radius: 10px; padding: 12px; margin-bottom: 10px; background: #091628; }
-  .row, .fields, #login { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .fields label { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: #7fb3d3; }
-  .fields label input, .fields label select { font-size: 15px; color: #e0f4ff; }
-  .row .en, .row .ar { flex: 1 1 180px; }
-  .row .coeff, .row .weight, .fields input[type=number] { width: 70px; }
-  .hint { color: #7fb3d3; }
-  .good { color: #00e676; }
-  .warn { color: #ffd740; }
-  #import-preview ul { margin: 6px 0; padding-left: 20px; }
-  .bad { color: #ff6b81; }
-  .reports-link { display: inline-block; padding: 8px 14px; border: 1px solid #24476e; border-radius: 8px; text-decoration: none; background: #0c1e38; }
-  .reports-link b { color: #ffd740; }
-  [hidden] { display: none !important; }
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css?v=3">
 </head>
 <body>
 <main>
-  <h1>GradeX editors</h1>
-  <p><a href="./">← Back to the calculator</a></p>
-  <p id="msg" role="status" hidden></p>
-  <p id="not-configured" hidden>Editor accounts are not set up yet.</p>
+  <header class="top">
+    <div class="brand">GradeX<small data-i="subtitle">MODULE EDITOR</small></div>
+    <nav class="nav">
+      <a class="btn small" href="./" data-i="back">Calculator</a>
+      <a class="btn small" href="admin.html" id="admin-link" hidden data-i="admin">Admin</a>
+      <button type="button" class="btn small" id="lang">العربية</button>
+      <span id="who" class="who" hidden></span>
+      <button type="button" class="btn small" id="change-pw" hidden data-i="changePw">Password</button>
+      <button type="button" class="btn small" id="logout" hidden data-i="logout">Sign out</button>
+    </nav>
+  </header>
 
-  <section id="signed-out" hidden>
-    <form id="login">
-      <input id="username" placeholder="Username" autocomplete="username" autocapitalize="none" required>
-      <input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
-      <button class="main">Sign in</button>
-    </form>
-  </section>
+  <p id="msg" class="msg" role="status" hidden></p>
+  <p id="not-configured" class="gate" hidden data-i="notConfigured">Editor accounts are not set up yet.</p>
 
-  <section id="signed-in" hidden><span id="who" class="hint"></span> <button type="button" id="change-pw">Change password</button> <button type="button" id="logout">Sign out</button></section>
+  <form id="login" class="gate" hidden>
+    <h2 data-i="signIn">EDITOR SIGN-IN</h2>
+    <label class="field"><span data-i="username">Username</span>
+      <input id="username" autocomplete="username" autocapitalize="none" required></label>
+    <label class="field"><span data-i="password">Password</span>
+      <input id="password" type="password" autocomplete="current-password" required></label>
+    <button class="btn main" data-i="signInBtn">Sign in</button>
+    <p class="hint" data-i="noAccount">No account? Ask the owner for your username and password.</p>
+  </form>
 
-  <p id="no-access" hidden>This account has no editor access. Ask the owner.</p>
+  <p id="no-access" class="gate" hidden data-i="noAccess">This account has no editor access. Ask the owner.</p>
 
-  <section id="form" hidden>
-    <h2>Modules and coefficients</h2>
-    <div class="fields">
-      <label>Faculty
-        <select id="f-faculty"></select>
-        <input id="f-faculty-other" maxlength="60" placeholder="Type the faculty name" hidden>
-      </label>
-      <label>Level <select id="f-year">
-        <option value="1">L1</option><option value="2">L2</option><option value="3">L3</option>
-        <option value="4">M1</option><option value="5">M2</option></select></label>
-      <label>Field name <input id="f-field" maxlength="60" placeholder="e.g. Microbiology" list="dl-fields" autocomplete="off"></label>
-      <label>Sub-field (optional) <input id="f-subfield" maxlength="60" placeholder="e.g. Applied biochemistry" list="dl-subfields" autocomplete="off"></label>
-      <label>Semester <input id="f-semester" type="number" min="1" max="14" value="1"></label>
+  <section id="work" hidden>
+    <div class="panel">
+      <h3 data-i="where">1 · Where do the modules go?</h3>
+      <div class="grid">
+        <div class="field"><span data-i="faculty">Faculty</span><div id="c-faculty"></div></div>
+        <div class="field"><span data-i="field">Field</span><div id="c-field"></div></div>
+        <div class="field"><span data-i="subfield">Sub-field (optional)</span><div id="c-subfield"></div></div>
+      </div>
+      <div class="grid" style="margin-top:12px">
+        <div class="field"><span data-i="level">Level</span><div id="p-level"></div></div>
+        <div class="field"><span data-i="semester">Semester</span><div id="p-semester"></div></div>
+      </div>
+      <p class="hint" id="newfaculty-hint" hidden style="margin-top:8px"></p>
+      <p class="path" id="path" style="margin-top:12px"></p>
+      <span class="status none" id="status"></span>
     </div>
-    <datalist id="dl-fields"></datalist>
-    <datalist id="dl-subfields"></datalist>
-    <p class="hint">Write the field exactly as students should read it. Pick a suggestion if it already exists, so it is not created twice.
-      Leave the sub-field empty when the field has none; use it where a field divides, for example Master Biochemistry into Applied biochemistry, Pharmacotoxicology and Immunology.</p>
-    <p id="form-note" class="hint"></p>
-    <div id="rows"></div>
-    <button type="button" id="add-row">+ Add module</button>
-    <button type="button" id="reload-rows">Reload what students see</button>
-    <button type="button" class="main" id="save">Send for approval</button>
-  </section>
 
-  <section id="owner-panel" hidden>
-    <h2>Student reports and suggestions</h2>
-    <p><a class="reports-link" href="reports.html">Open the reports page <b id="report-count"></b></a></p>
+    <div class="panel">
+      <h3 data-i="modules">2 · Modules</h3>
+      <div class="row" style="margin-bottom:12px">
+        <button type="button" class="btn main" id="add" data-i="addModule">+ Add module</button>
+        <button type="button" class="btn" id="paste" data-i="pasteList">Paste a list</button>
+        <button type="button" class="btn" id="copy-from" data-i="copyFrom">Copy from…</button>
+        <button type="button" class="btn" id="preview" data-i="preview">Preview</button>
+      </div>
+      <div class="mods" id="mods"></div>
+      <div class="totals" id="totals"></div>
+      <p class="warns" id="warns"></p>
+    </div>
 
-    <h2>Waiting for your approval</h2><div id="pending"></div>
-    <h2>Create an account</h2>
-    <form id="new-account" class="card fields" autocomplete="off">
-      <input id="n-name" placeholder="Username, e.g. PAL3" maxlength="20" pattern="[A-Za-z0-9_\-]{2,20}" title="2 to 20 letters, digits, - or _" required>
-      <input id="n-password" placeholder="Password (8+ characters)" minlength="8" autocomplete="off" required>
-      <button type="button" id="gen-password">Generate password</button>
-      <select id="n-faculty" aria-label="Faculty"></select>
-      <input id="n-faculty-other" maxlength="60" placeholder="Type the faculty name" aria-label="Other faculty" hidden>
-      <select id="n-year" aria-label="Level" required><option value="">Level…</option>
-        <option value="1">L1</option><option value="2">L2</option><option value="3">L3</option>
-        <option value="4">M1</option><option value="5">M2</option></select>
-      <input id="n-field" placeholder="Default field (the editor can change it)" maxlength="60">
-      <button class="main">Create account</button>
-    </form>
-    <div class="card" id="creds-card" hidden>
-      <b>Credentials created in this session: <span id="creds-count">0</span></b>
-      <p class="hint">Passwords cannot be read back from Firebase once an account exists. Download this file now and keep it somewhere private on your computer.
-        Do not put it in the GradeX repository: the repository is public.</p>
-      <button type="button" class="main" id="dl-creds">Download credentials file (.csv)</button>
+    <div class="panel">
+      <h3 data-i="mine">My programs</h3>
+      <div class="plist" id="mine"></div>
     </div>
-    <h2>Accounts file</h2>
-    <div class="card" id="accounts-file">
-      <p class="hint">Manage every account from one spreadsheet file, <b>accounts.csv</b>, kept in the main folder of the project on your computer.
-        Columns: username, faculty, level (L1, L2, L3, M1, M2), field, active (yes or no), password (only needed for new accounts; leave it empty and one is generated).
-        Download the current list, edit it in Excel or any editor, then import it back: new rows create accounts, changed rows update them, and active = no removes access.
-        Accounts missing from the file are left alone.</p>
-      <button type="button" id="dl-accounts">Download accounts.csv</button>
-      <button type="button" id="pick-accounts">Import accounts file…</button>
-      <input type="file" id="import-accounts" accept=".csv,text/csv,text/plain" hidden>
-      <div id="import-preview" hidden></div>
-    </div>
-    <h2>Accounts</h2><div id="editors"></div>
-
-    <h2>Approved catalog file</h2>
-    <div class="card" id="file-card">
-      <p id="file-status" class="hint"></p>
-      <ul id="file-changes"></ul>
-      <button type="button" class="main" id="dl-approved">Download approved-catalog.js</button>
-      <p class="hint">Everything you approve is saved in Firebase straight away. This file is the copy kept in the code:
-        put the downloaded file in the main folder of the project, replacing the old one, and commit it to GitHub.</p>
-    </div>
-    <h2>Published by editors or you</h2><div id="live"></div>
   </section>
 </main>
-<script src="approved-catalog.js"></script>
-<script src="catalog.js"></script>
-<script src="firebase-config.js"></script>
-<script src="editor.js"></script>
+
+<div class="sendbar" id="sendbar" hidden>
+  <div class="in">
+    <span class="info" id="send-info"></span>
+    <button type="button" class="btn main" id="send" data-i="send">Send for approval</button>
+  </div>
+</div>
+
+<script src="catalog.js?v=3"></script>
+<script src="approved-catalog.js?v=3"></script>
+<script src="firebase-config.js?v=3"></script>
+<script src="core.js?v=3"></script>
+<script src="editor.js?v=3"></script>
 </body>
 </html>

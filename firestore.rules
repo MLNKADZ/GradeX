@@ -16,21 +16,36 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // What students see. Only the owner can change it.
+    // What students see. Only the owner can change it. Older versions are kept in "history" so the owner can restore one.
     match /published/{id} {
       allow read: if true;
       allow write: if isOwner();
+      match /history/{h} {
+        allow read, write: if isOwner();
+      }
     }
 
     match /editors/{uid} {
       allow get: if isMine(uid) || isOwner();
       allow list, write: if isOwner();
+      // an editor can only note when they last sent something
+      allow update: if isMine(uid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastSubmitAt']);
     }
 
-    // Changes waiting for approval. An editor can only send for their own faculty and level;
-    // the field and sub-field are written by the editor and checked by the owner when approving.
+    // Faculty names that editors (or the owner) have added; they appear in everyone's faculty list. No approval needed.
+    match /faculties/{key} {
+      allow read: if signedIn();
+      allow create: if signedIn() && (isOwner() || editor().active == true)
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1
+        && request.resource.data.name.size() <= 60;
+      allow delete: if isOwner();
+    }
+
+    // Changes waiting for approval. Editors choose the faculty, level, field and sub-field freely;
+    // the owner checks them when approving. An editor only ever touches their own submissions.
     match /submissions/{id} {
-      allow read: if isOwner() || (signedIn() && (resource == null || resource.data.uid == request.auth.uid));
+      allow read: if isOwner() || (signedIn() && resource.data.uid == request.auth.uid);
       allow update, delete: if isOwner();
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
       allow create, update: if signedIn()
@@ -38,13 +53,17 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'pending'
         && editor().active == true
-        && request.resource.data.faculty == editor().faculty
-        && request.resource.data.year == editor().year
+        && request.resource.data.faculty is string
+        && request.resource.data.faculty.size() >= 1
+        && request.resource.data.faculty.size() <= 60
+        && request.resource.data.year is int
+        && request.resource.data.year >= 1 && request.resource.data.year <= 5
         && request.resource.data.field is string
         && request.resource.data.field.size() <= 60
         && request.resource.data.get('subfield', '') is string
         && request.resource.data.get('subfield', '').size() <= 60
         && request.resource.data.semester is int
+        && request.resource.data.semester >= 1 && request.resource.data.semester <= 14
         && request.resource.data.modules is list
         && request.resource.data.modules.size() > 0
         && request.resource.data.modules.size() <= 20;

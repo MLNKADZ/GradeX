@@ -12,27 +12,34 @@
    `owners` with a document whose ID is that UID (any field, e.g. `name`).
 10. Open `https://mlnkadz.github.io/GradeX/editor.html` and sign in with your email.
 
-## After updating to the version with reports and sub-fields
+## After updating to the new editor and admin pages
 1. **Firestore Database** → Rules → replace everything with the new `firestore.rules` → Publish.
-   (Reports and the new field / sub-field rules do not work until you do this.)
+   (The faculty list, free faculty/level for editors and the version history do not work until you do this.)
    If this Firebase project is shared with another app, merge these rules into its existing ones instead of replacing them.
-2. Open `https://mlnkadz.github.io/GradeX/reports.html`, sign in with your owner account: that is where student reports and suggestions arrive.
-   The editor page also shows a link with the number of new ones.
+2. Upload **all** site files together (a half upload mixes old and new pages and breaks the dropdowns):
+   `index.html, editor.html, editor.js, admin.html, admin.js, core.js, app.css, catalog.js, approved-catalog.js, firebase-config.js, reports.html`.
+   `reports.js` is gone: delete it from the host. Clear the browser cache once (or open the pages in a private tab).
+   The script tags carry `?v=3`; if you change a file later, bump that number in the html files so phones fetch the new version.
+3. Pages:
+   - `editor.html`: for editors (and you). English / Arabic, works on phones. Editors pick faculty, level, field, sub-field and semester freely, edit modules and send them for your approval.
+   - `admin.html`: for you only. Tabs: **Approvals** (side-by-side changes, approve or reject with a reason), **Accounts** (create logins, copy a ready WhatsApp message, accounts.csv),
+     **Programs** (everything students see, with source, history and restore), **Faculties**, **Catalog file** (approved-catalog.js), **Reports** (student reports and suggestions).
+   - `reports.html` just forwards to `admin.html#reports`.
 
 ## Approved modules saved in the code
-- Approving or publishing saves to Firebase at once. The editor page (owner section) also shows **approved-catalog.js**: a copy of everything published, to keep in the repository.
+- Approving or publishing saves to Firebase at once. The admin page (Catalog file tab) shows **approved-catalog.js**: a copy of everything published, to keep in the repository.
 - After approving, click **Download approved-catalog.js**, put it in the main folder of the project replacing the old file, and commit it. The page tells you when the file is out of date.
 - Students get the built-in modules, then the ones in `approved-catalog.js`, then the live ones from Firebase (the newest wins). So approved modules still show if Firebase is down.
 - If you unpublish something, download and commit the file again, otherwise students keep seeing it from the file.
 
 ## Accounts file
-- On the editor page, **Download accounts.csv** gives you every account (no passwords). Keep it in the main folder of the project on your computer; `.gitignore` keeps it out of GitHub.
+- On the admin page (Accounts tab), **Download accounts.csv** gives you every account (no passwords). Keep it in the main folder of the project on your computer; `.gitignore` keeps it out of GitHub.
 - Edit it in Excel or any editor and use **Import accounts file…**: new rows create accounts, changed rows update them, `active = no` removes access. You see a preview before anything changes. Accounts missing from the file are left alone.
 - `accounts.example.csv` shows the format. New accounts without a password get a generated one; download the credentials file afterwards.
 
 ## Logins
 - Passwords cannot be read back from Firebase after an account exists, and this repository is public, so never store logins in it.
-- When you create an account on the editor page, use **Generate password**, then **Download credentials file (.csv)** and keep that file on your own computer.
+- When you create an account on the admin page, use **Generate password**, then **Download credentials file (.csv)** and keep that file on your own computer.
   `.gitignore` already blocks `credentials*.csv` and `gradex-credentials*.csv` from being committed by mistake.
 - **Deleted usernames can be created again.** Deleting an account from the list removes its record, but Firebase keeps the login and a web page cannot remove it.
   So when you create a username that was used before, the page picks the next free login version automatically (PAL3, then PAL3.2, then PAL3.3 ...), remembers it in `logins/PAL3`,
@@ -40,8 +47,10 @@
 - Accounts created before this update have no saved password: reset them as described under *Forgotten password*.
 
 ## Day to day
-- You create an account per faculty and level (for example PAL3) in the editor page and send the login. The field you type there is only the default.
-- The editor signs in, writes the field name and, if there is one, the sub-field (for example Master Biochemistry: Applied biochemistry / Pharmacotoxicology / Immunology), adds modules and sends them; you approve or reject.
-- Faculty choices come from the `FACULTIES` list in `catalog.js` plus every faculty that already has published modules; editors can also choose Other and type a name.
+- In **Admin → Accounts** you create an account (for example PAL3) and press **Copy login message**: it holds the page link, username and password, ready to paste in WhatsApp for the class chief.
+  The faculty, level and field you enter there only pre-fill the editor page; editors can choose anything.
+- The editor signs in, picks the faculty (or types a new name under Other, no approval needed), level, field, optional sub-field (for example Master Biochemistry: Applied biochemistry / Pharmacotoxicology / Immunology) and semester, edits the modules and sends them.
+- You approve or reject in **Admin → Approvals**. The page shows what changes compared with what students see now. The replaced version is kept in **Programs → History**.
+- Faculty choices are the faculties that already have modules plus every name an editor typed; you can add or remove names in **Admin → Faculties**.
 - **Forgotten password:** delete that user in Authentication → Users, then create the account again.
   Remove the old line under Accounts.
