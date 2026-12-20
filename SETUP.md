@@ -57,7 +57,7 @@
   Remove the old line under Accounts.
 
 ## Telegram bot (`bot/app.py`, one file)
-- Same programs and formulas as the website. Inline buttons, Back / Restart at every step, fix the last mark, Arabic and English, `/report` for reports and suggestions (they show in **Admin → Reports** tagged `#Telegram` with the @username or name and the profile picture).
+- Same programs and formulas as the website. The classic keyboard at the bottom of the chat (Darija wording, old result box), Back / Restart keys at every step, "Fix last mark", Arabic and English, `/report` for reports and suggestions (they show in **Admin → Reports** tagged `#Telegram` with the @username or name and the profile picture).
 - **It cannot run on the free website host** (that host only serves pages). Run it on any computer or server that stays on: `pip install "python-telegram-bot>=21"`, put the token in `TOKEN` at the top of the file, then `python app.py`.
 - **Do not put the real token in GitHub, and do not upload this file with the real token into the website's public folder**: anyone could download it and take over the bot. The copy in this repository keeps `#####`.
 - **Programs:** built-in + a snapshot of what you approved (inside the file) + newly approved programs downloaded from Firebase every 5 minutes (kept in `catalog_cache.json`, so a Firebase outage or a restart changes nothing).
