@@ -4,8 +4,8 @@ GradeX Telegram bot  -  everything is in this one file.
 
 WHAT IT DOES
   Students pick faculty > level > field > sub-field > semester, type their marks one by one and get the average.
-  It uses the same programs and the same formulas as the GradeX website. Buttons are inline, every step has
-  Back and Restart, the last mark can be fixed, the language is Arabic or English, and /report sends a report or
+  It uses the same programs and the same formulas as the GradeX website. It uses the classic keyboard at the bottom of the chat; every step has
+  Back and Restart keys, the last mark can be fixed with "Fix last mark", the language is Arabic or English, and /report sends a report or
   a suggestion to the Reports tab of the admin page (tagged #Telegram, with the sender's @username or name and picture).
 
 WHERE THE PROGRAMS COME FROM  (so the bot also works alone)
@@ -345,25 +345,26 @@ def send_report_to_firebase(doc):
 
 
 # ============================== TEXTS ==============================
+# The keyboard keys and the text a student types are the same strings, so every label below must stay unique.
 T = {
     "en": {
         "choose_lang": "🌐 Choose your language / اختر لغتك",
-        "welcome": "✨ Welcome to the <b>semester average calculator</b> ✨\n\n"
-                   "Pick your faculty to start.\n"
+        "welcome": "✨ Welcome to the semester average calculator ✨\n\n"
+                   "First, tell me what you want to calculate:\n"
                    "<i>Note: the marks you calculate are sent to the bot owner's log channel.</i>",
-        "pick_faculty": "🏛 Choose your faculty:", "pick_year": "🎓 Choose your level:", "pick_field": "🧭 Choose your field:",
-        "pick_sub": "🔎 Choose your sub-field:", "pick_sem": "📅 Choose the semester:",
+        "pick_faculty": "🏛 Which faculty?", "pick_year": "🎓 Which year are you in?", "pick_field": "🧭 Which field?",
+        "pick_sub": "🔎 Which sub-field?", "pick_sem": "📅 Which semester?",
         "common": "📘 Common core", "general": "General", "semester": "Semester", "year": "Year", "master": "Master",
         "back": "⬅ Back", "restart": "🔄 Restart", "language": "🌐 Language", "report": "📝 Report / suggest",
-        "fix": "✏️ Fix last mark", "again": "🔄 New calculation", "cancel": "❌ Cancel",
-        "ask_td": "TD/TP mark", "ask_td2": "TD mark", "ask_tp": "TP mark", "ask_exam": "Exam mark",
-        "prompt": "{path}\n\nModule <b>{n}/{total}</b> · {emoji} <b>{name}</b> (coeff {coeff})\n✍️ Enter the <b>{what}</b> (0 to 20):",
+        "fix": "✏️ Fix last mark", "cancel": "❌ Cancel",
+        "exam": "Exam",
+        "prompt": "{emoji} Enter {what} {name} score:",
         "bad_mark": "❌ Enter a number between 0 and 20 (for example 15.5).",
-        "result": "📊 <b>{path}</b>\n\n{lines}\n\n🎓 <b>Semester average: <code>{avg}</code></b> {verdict}",
-        "pass": "✅ Passed", "fail": "❌ Not passed",
+        "result_head": "╔═══ 📊 {title} Results ═══╗",
+        "result_avg": "🎓 Your {what} Semester {n} Average: <code>{avg}</code>",
         "no_programs": "⚠️ No programs are available right now. Try again later.",
-        "stale": "This button is old. Use the latest message or send /start.",
-        "use_buttons": "Use the buttons, or send /start to begin.",
+        "use_keys": "👇 Please use the keys below, or send /start to begin.",
+        "pick_again": "❓ I did not understand that. Use the keys below.\n\n",
         "rep_kind": "📝 What do you want to send?", "rep_report": "🐞 Report a mistake", "rep_sugg": "💡 Suggestion", "rep_other": "💬 Other",
         "rep_text": "✍️ Write your message ({min}-{max} characters). Say which module or coefficient is wrong if you can.",
         "rep_short": "❌ Too short or too long. Write between {min} and {max} characters.",
@@ -376,22 +377,22 @@ T = {
     },
     "ar": {
         "choose_lang": "🌐 Choose your language / اختر لغتك",
-        "welcome": "✨ مرحبا بيك في <b>حاسبة المعدل الفصلي</b> ✨\n\n"
-                   "اختار الكلية باش نبداو.\n"
+        "welcome": "✨ مرحبا بيك في حاسبة المعدل الفصلي ✨\n\n"
+                   "أول حاجة، قولي واش راح تحسب:\n"
                    "<i>ملاحظة: النقاط اللي تحسبها تُرسل إلى قناة السجل الخاصة بمالك البوت.</i>",
-        "pick_faculty": "🏛 اختار الكلية:", "pick_year": "🎓 اختار المستوى:", "pick_field": "🧭 اختار الشعبة:",
-        "pick_sub": "🔎 اختار التخصص:", "pick_sem": "📅 اختار السداسي:",
+        "pick_faculty": "🏛 أي كلية؟", "pick_year": "🎓 في أي سنة راك؟", "pick_field": "🧭 أي شعبة؟",
+        "pick_sub": "🔎 أي تخصص؟", "pick_sem": "📅 أي سداسي؟",
         "common": "📘 جذع مشترك", "general": "عام", "semester": "السداسي", "year": "السنة", "master": "ماستر",
         "back": "⬅ رجوع", "restart": "🔄 من الأول", "language": "🌐 اللغة", "report": "📝 إبلاغ / اقتراح",
-        "fix": "✏️ تصحيح آخر نقطة", "again": "🔄 حساب جديد", "cancel": "❌ إلغاء",
-        "ask_td": "نقطة TD/TP", "ask_td2": "نقطة TD", "ask_tp": "نقطة TP", "ask_exam": "نقطة الامتحان",
-        "prompt": "{path}\n\nالمقياس <b>{n}/{total}</b> · {emoji} <b>{name}</b> (المعامل {coeff})\n✍️ أدخل <b>{what}</b> (من 0 إلى 20):",
-        "bad_mark": "❌ أدخل رقما بين 0 و20 (مثلا 15.5).",
-        "result": "📊 <b>{path}</b>\n\n{lines}\n\n🎓 <b>معدل السداسي: <code>{avg}</code></b> {verdict}",
-        "pass": "✅ ناجح", "fail": "❌ غير ناجح",
+        "fix": "✏️ تصحيح آخر نقطة", "cancel": "❌ إلغاء",
+        "exam": "الامتحان",
+        "prompt": "{emoji} دخل نقطة {what} {name}:",
+        "bad_mark": "❌ دخل رقم بين 0 و20 (مثلا 15.5).",
+        "result_head": "╔═══ 📊 نتائج {title} ═══╗",
+        "result_avg": "🎓 معدلك في {what} {sem}: <code>{avg}</code>",
         "no_programs": "⚠️ ما فيه حتى برنامج متاح دوك. حاول مرة أخرى بعد شوية.",
-        "stale": "هذا الزر قديم. استعمل آخر رسالة أو ابعث /start.",
-        "use_buttons": "استعمل الأزرار، أو ابعث /start للبداية.",
+        "use_keys": "👇 استعمل الأزرار اللي لتحت، ولا ابعث /start للبداية.",
+        "pick_again": "❓ ما فهمتش. استعمل الأزرار اللي لتحت.\n\n",
         "rep_kind": "📝 واش تحب تبعث؟", "rep_report": "🐞 إبلاغ عن خطأ", "rep_sugg": "💡 اقتراح", "rep_other": "💬 شيء آخر",
         "rep_text": "✍️ اكتب رسالتك ({min}-{max} حرف). قولنا أي مقياس أو معامل فيه الغلط إذا تقدر.",
         "rep_short": "❌ الرسالة قصيرة بزاف أو طويلة بزاف. اكتب بين {min} و{max} حرف.",
@@ -403,7 +404,21 @@ T = {
         "cmd_start": "البداية", "cmd_back": "الخطوة السابقة", "cmd_restart": "من الأول", "cmd_lang": "اللغة", "cmd_report": "إبلاغ أو اقتراح", "cmd_help": "مساعدة",
     },
 }
+LANG_KEYS = {"العربية": "ar", "English": "en"}
+NAV_KEYS = ("back", "restart", "fix", "language", "report", "cancel", "rep_report", "rep_sugg", "rep_other")
+REPORT_KINDS = {"rep_report": "report", "rep_sugg": "suggestion", "rep_other": "other"}
 ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩٫،", "0123456789..")
+# Lab modules are asked as "TP" (like the old bot), every other module with a TD mark as "TD"
+LAB_MODULE = re.compile(r"microbiolog|botan|zoolog|plant phys|biocell|animale|v[ée]g[ée]tale", re.I)
+
+
+def nav_key(text):
+    """Which keyboard key (in either language) did the student press? None when it is something else."""
+    text = (text or "").strip()
+    for key in NAV_KEYS:
+        if any(T[lang][key] == text for lang in T):
+            return key
+    return None
 
 
 def shown(score):
@@ -430,14 +445,16 @@ def semester_average(program, scores):
 
 # ============================== CONVERSATION (no Telegram code in here) ==============================
 class Reply:
-    def __init__(self, text=None, rows=None, edit=False, alert=None, effects=None):
-        self.text, self.rows, self.edit, self.alert, self.effects = text, rows or [], edit, alert, effects or []
+    """text (HTML) + the reply-keyboard rows (lists of key labels) + side effects to run afterwards."""
+    def __init__(self, text=None, rows=None, effects=None):
+        self.text, self.rows, self.effects = text, rows or [], effects or []
 
 
 STAGES = ("faculty", "year", "field", "sub", "sem")
 
 
 class Flow:
+    """One student's conversation. Everything the student presses on the keyboard arrives as plain text."""
     def __init__(self, catalog, clock=time.time):
         self.cat, self.clock = catalog, clock
         self.lang = None
@@ -447,7 +464,7 @@ class Flow:
 
     def restart_state(self):
         self.ch, self.order, self.marks = {}, [], []
-        self.opts, self.menu, self.stage = [], secrets.randbelow(9000) + 1000, None
+        self.labels, self.stage, self.picking = {}, None, False
         self.mode, self.rep, self.prog, self.prog_sig, self.steps = "calc", None, None, None, []
 
     # ---------- helpers ----------
@@ -455,36 +472,29 @@ class Flow:
         s = T[self.lang or "en"][key]
         return s.format(**kw) if kw else s
 
-    def year_label(self, y):
-        return f"{self.t('master')} {y - 3}" if y > 3 else f"{self.t('year')} {y}"
+    def year_label(self, y, lang=None):
+        T_ = T[lang or self.lang or "en"]
+        return f"{T_['master']} {y - 3}" if y > 3 else f"{T_['year']} {y}"
 
-    def sem_label(self, n):
-        return f"{self.t('semester')} {n}"
+    def sem_label(self, n, lang=None):
+        return f"{T[lang or self.lang or 'en']['semester']} {n}"
 
-    def new_menu(self):
-        self.menu += 1
-        return self.menu
-
-    def cb(self, action):
-        return f"{self.menu}:{action}"
-
-    def path_text(self):
+    def path_parts(self, lang=None):
         c = self.ch
         parts = []
-        if "faculty" in c:
-            parts.append(c["faculty"])
         if "year" in c:
-            parts.append(self.year_label(c["year"]))
+            parts.append(self.year_label(c["year"], lang))
         if c.get("field"):
             parts.append(c["field"])
         if c.get("sub"):
             parts.append(c["sub"])
         if "sem" in c:
-            parts.append(self.sem_label(c["sem"]))
-        return html.escape(" · ".join(parts))
+            parts.append(self.sem_label(c["sem"], lang))
+        return parts
 
     def resolve(self):
-        """(stage, options) of the next question, or ("marks", None) when the program is known. Steps with no choice are skipped."""
+        """(stage, options, effective choices) of the next question, or ("marks", None, ...) when the program is known.
+        Steps with nothing to choose are skipped."""
         c, cat = self.ch, self.cat
         eff = dict(c)
         for stage in STAGES:
@@ -509,57 +519,53 @@ class Flow:
             return stage, opts, eff
         return "marks", None, eff
 
-    def option_label(self, stage, value, all_opts):
+    def option_label(self, stage, value, lang):
         if stage == "year":
-            return self.year_label(value)
+            return self.year_label(value, lang)
         if stage == "sem":
-            return self.sem_label(value)
+            return self.sem_label(value, lang)
         if value == "":
-            return self.t("common") if stage == "field" else self.t("general")
-        return value
+            return T[lang]["common"] if stage == "field" else T[lang]["general"]
+        return str(value)
 
-    def nav_row(self, first=False):
-        if first:
-            return [(self.t("language"), self.cb("lang")), (self.t("report"), self.cb("rep"))]
-        return [(self.t("back"), self.cb("b")), (self.t("restart"), self.cb("r"))]
+    def nav_row(self, *keys):
+        return [self.t(k) for k in keys]
 
     # ---------- screens ----------
-    def screen(self, edit=False, intro=""):
+    def lang_screen(self):
+        self.picking = True
+        return Reply(T["en"]["choose_lang"], [["العربية", "English"]])
+
+    def screen(self, intro=""):
         """The current question as a Reply."""
-        if self.lang is None:
-            self.stage = "lang"
-            self.new_menu()
-            return Reply(self.t("choose_lang"), [[("العربية", self.cb("L:ar")), ("English", self.cb("L:en"))]], edit)
+        if self.lang is None or self.picking:
+            return self.lang_screen()
         if self.mode == "report":
-            return self.report_screen(edit)
+            return self.report_screen()
         stage, opts, eff = self.resolve()
         self.stage = stage
         if stage == "marks":
-            return self.marks_screen(eff, edit)
+            return self.marks_screen(eff, intro)
         if not opts:
-            self.new_menu()
-            return Reply(self.t("no_programs"), [[(self.t("restart"), self.cb("r"))]], edit)
-        self.opts = opts
-        self.new_menu()
+            self.labels = {}
+            return Reply(intro + self.t("no_programs"), [self.nav_row("restart")])
+        # a student may type the key text of either language, so both are accepted
+        self.labels = {self.option_label(stage, o, lang): o for o in opts for lang in T}
+        mine = [self.option_label(stage, o, self.lang) for o in opts]
+        per_row = 1 if any(len(x) > 14 for x in mine) else 2
+        rows = [mine[i:i + per_row] for i in range(0, len(mine), per_row)]
+        rows.append(self.nav_row("language", "report") if stage == "faculty" else self.nav_row("back", "restart"))
         title = {"faculty": "pick_faculty", "year": "pick_year", "field": "pick_field", "sub": "pick_sub", "sem": "pick_sem"}[stage]
-        per_row = 1 if stage in ("faculty", "field", "sub") and any(len(str(o)) > 14 for o in opts) else 2
-        rows, row = [], []
-        for i, o in enumerate(opts):
-            row.append((self.option_label(stage, o, opts), self.cb(i)))
-            if len(row) == per_row:
-                rows.append(row)
-                row = []
-        if row:
-            rows.append(row)
-        rows.append(self.nav_row(first=(stage == "faculty")))
-        text = (self.path_text() + "\n\n" if self.path_text() else "") + self.t(title)
-        return Reply(intro + text, rows, edit)
+        return Reply(intro + self.t(title), rows)
 
-    def marks_screen(self, eff, edit):
+    def marks_rows(self):
+        return [self.nav_row("fix", "back", "restart")] if self.marks else [self.nav_row("back", "restart")]
+
+    def marks_screen(self, eff, intro=""):
         prog = self.cat.get(eff["faculty"], eff["year"], eff["field"], eff["sub"], eff["sem"])
         if prog is None:     # the program disappeared (unpublished) while the student was typing
             self.restart_state()
-            return self.screen(edit)
+            return self.screen(intro)
         sig = (pkey(prog), tuple((m["kind"], m["coeff"]) for m in prog["modules"]))
         changed = self.prog is None or sig != self.prog_sig
         self.prog, self.prog_sig = prog, sig       # a background sync replaces the dicts: only restart when the program really changed
@@ -568,16 +574,17 @@ class Flow:
                           for part in (("td", "tp", "exam") if m["kind"] == "tdtp" else ("td", "exam") if m["kind"] == "td" else ("exam",))]
             self.marks = []
         if len(self.marks) >= len(self.steps):
-            return self.result_screen(edit)
+            return self.result_screen()
         mi, part = self.steps[len(self.marks)]
         m = prog["modules"][mi]
-        what = self.t({"td": "ask_td" if m["kind"] == "td" else "ask_td2", "tp": "ask_tp", "exam": "ask_exam"}[part])
-        self.new_menu()
-        name = html.escape((m["ar"] if self.lang == "ar" and m["ar"] else m["en"]))
-        text = self.t("prompt", path=self.path_text(), n=mi + 1, total=len(prog["modules"]), emoji=html.escape(m["emoji"]), name=name, coeff=m["coeff"], what=what)
-        return Reply(text, [self.nav_row()], edit)
+        what = {"td": "TP" if (m["kind"] == "td" and LAB_MODULE.search(m["en"])) else "TD", "tp": "TP", "exam": self.t("exam")}[part]
+        name = html.escape(m["ar"] if self.lang == "ar" and m["ar"] else m["en"])
+        return Reply(intro + self.t("prompt", emoji=html.escape(m["emoji"]), what=what, name=name), self.marks_rows())
 
-    def result_screen(self, edit):
+    def result_rows(self):
+        return [self.nav_row("fix", "restart"), self.nav_row("report", "language")]
+
+    def result_screen(self):
         prog = self.prog
         scores, i = [], 0
         for m in prog["modules"]:
@@ -585,118 +592,116 @@ class Flow:
             scores.append(module_score(m, self.marks[i:i + n]))
             i += n
         avg = semester_average(prog, scores)
-        lines = []
-        for m, s in zip(prog["modules"], scores):
-            name = html.escape(m["ar"] if self.lang == "ar" and m["ar"] else m["en"])
-            lines.append(f"• {html.escape(m['emoji'])} {name}: <code>{fmt(s)}</code> ×{m['coeff']}")
-        verdict = self.t("pass") if shown(avg) >= 10 else self.t("fail")
-        text = self.t("result", path=self.path_text(), lines="\n".join(lines), avg=fmt(avg), verdict=verdict)
-        self.new_menu()
-        rows = [[(self.t("fix"), self.cb("b")), (self.t("again"), self.cb("r"))], [(self.t("report"), self.cb("rep"))]]
-        results = {(m["en"]): s for m, s in zip(prog["modules"], scores)}
-        title = " · ".join(filter(None, [prog["faculty"], f"Year {prog['year']}" if prog["year"] <= 3 else f"Master {prog['year'] - 3}",
-                                          prog["field"], prog["subfield"], f"Semester {prog['semester']}"]))
-        return Reply(text, rows, edit, effects=[("log", {"user": dict(self.user), "title": title, "results": results, "overall": avg})])
+        names = [m["ar"] if self.lang == "ar" and m["ar"] else m["en"] for m in prog["modules"]]
+        width = max(len(n) for n in names) + 1
+        lines = [f"• {m['emoji']} {(n + ':').ljust(width)} {fmt(s):>5}" for m, n, s in zip(prog["modules"], names, scores)]
+        parts = [prog["faculty"]] + self.path_parts()
+        what = prog["field"] or prog["subfield"] or prog["faculty"]
+        text = (self.t("result_head", title=html.escape(" - ".join(parts))) + "\n\n<pre>" + html.escape("\n".join(lines)) + "</pre>\n\n"
+                + self.t("result_avg", what=html.escape(what), n=prog["semester"], sem=html.escape(self.sem_label(prog["semester"])), avg=fmt(avg)))
+        results = {m["en"]: s for m, s in zip(prog["modules"], scores)}
+        title = " · ".join(filter(None, [prog["faculty"], self.year_label(prog["year"], "en"), prog["field"], prog["subfield"], f"Semester {prog['semester']}"]))
+        return Reply(text, self.result_rows(), effects=[("log", {"user": dict(self.user), "title": title, "results": results, "overall": avg})])
 
-    def report_screen(self, edit):
-        self.new_menu()
+    def report_screen(self):
         if self.rep["kind"] is None:
-            rows = [[(self.t("rep_report"), self.cb("K:report"))], [(self.t("rep_sugg"), self.cb("K:suggestion")), (self.t("rep_other"), self.cb("K:other"))],
-                    [(self.t("cancel"), self.cb("x"))]]
-            return Reply(self.t("rep_kind"), rows, edit)
-        return Reply(self.t("rep_text", min=5, max=REPORT_MAX_CHARS), [[(self.t("back"), self.cb("rb")), (self.t("cancel"), self.cb("x"))]], edit)
+            return Reply(self.t("rep_kind"), [self.nav_row("rep_report"), self.nav_row("rep_sugg", "rep_other"), self.nav_row("cancel")])
+        return Reply(self.t("rep_text", min=5, max=REPORT_MAX_CHARS), [self.nav_row("back", "cancel")])
 
     # ---------- events ----------
     def start(self, user):
         self.user = user
         self.restart_state()
         if self.lang is None:
-            return self.screen()
+            return self.lang_screen()
         return self.screen(intro=self.t("welcome") + "\n\n")
 
-    def press(self, data, user):
+    def command(self, name, user):
+        """restart / back / fix / language / report / cancel, from a keyboard key or a slash command."""
         self.user = user
-        menu, _, action = data.partition(":")
-        if self.stage is None or menu != str(self.menu):
-            return Reply(alert=self.t("stale"))
-        if action.startswith("L:"):                      # language
-            self.lang = action[2:] if action[2:] in T else "en"
-            if self.ch or self.marks or self.mode == "report":
-                return self.screen(edit=True)
-            return self.screen(edit=True, intro=self.t("welcome") + "\n\n")
-        if action == "lang":
-            self.new_menu()
-            self.stage = "lang"
-            return Reply(self.t("choose_lang"), [[("العربية", self.cb("L:ar")), ("English", self.cb("L:en"))]], True)
-        if action == "r":
+        if self.lang is None and name != "language":
+            return self.start(user)
+        if name == "restart" or (name == "cancel" and self.mode != "report"):
             self.restart_state()
-            return self.screen(edit=True)
-        if action == "rep":
-            return self.open_report(user, edit=True)
+            return self.screen()
+        if name == "language":
+            return self.lang_screen()
+        if name == "report":
+            return self.open_report(user)
         if self.mode == "report":
-            return self.press_report(action)
-        if action == "b":
-            return self.back()
-        if action.isdigit() and self.stage in STAGES and int(action) < len(self.opts):
-            self.ch[self.stage] = self.opts[int(action)]
-            self.order.append(self.stage)
-            return self.screen(edit=True)
-        return Reply(alert=self.t("stale"))
+            if name == "back" and self.rep["kind"] is not None:
+                self.rep["kind"] = None
+            else:                                   # cancel, or back from the first report question
+                self.mode, self.rep = "calc", None
+            return self.screen()
+        if name == "fix":
+            if self.marks:
+                self.marks.pop()
+            return self.screen()
+        if name == "back":
+            if self.marks:
+                self.marks.pop()
+            elif self.order:
+                self.ch.pop(self.order.pop(), None)
+                self.prog = None
+            return self.screen()
+        return self.screen()
 
-    def open_report(self, user, edit=False):
+    def open_report(self, user):
         self.user = user
+        if self.lang is None:
+            return self.start(user)
+        self.picking = False
         self.mode, self.rep = "report", {"kind": None}
-        return self.screen(edit=edit)
-
-    def back(self):
-        if self.marks:
-            self.marks.pop()
-        elif self.order:
-            self.ch.pop(self.order.pop(), None)
-            self.prog = None
-        return self.screen(edit=True)
-
-    def press_report(self, action):
-        if action == "x":
-            self.mode, self.rep = "calc", None
-            return self.screen(edit=True)
-        if action.startswith("K:") and action[2:] in ("report", "suggestion", "other"):
-            self.rep["kind"] = action[2:]
-            return self.screen(edit=True)
-        if action == "rb":
-            self.rep["kind"] = None
-            return self.screen(edit=True)
-        return Reply(alert=self.t("stale"))
+        return self.screen()
 
     def text(self, message, user):
         self.user = user
-        if self.lang is None or self.stage is None:
-            return Reply(self.t("use_buttons"))
+        message = (message or "").strip()
+        if self.lang is None or self.picking:
+            lang = LANG_KEYS.get(message)
+            if lang is None:
+                return self.lang_screen()
+            fresh = self.lang is None or not (self.ch or self.marks) and self.mode == "calc"
+            self.lang, self.picking = lang, False
+            return self.screen(intro=self.t("welcome") + "\n\n" if fresh else self.t("lang_set") + "\n\n")
+        key = nav_key(message)
+        if key in ("back", "restart", "fix", "language", "report", "cancel"):
+            return self.command(key, user)
         if self.mode == "report":
-            return self.report_text(message)
+            return self.report_text(message, key)
+        if self.stage in STAGES:
+            if message in self.labels:
+                self.ch[self.stage] = self.labels[message]
+                self.order.append(self.stage)
+                return self.screen()
+            return self.screen(intro=self.t("pick_again"))
         if self.stage != "marks" or len(self.marks) >= len(self.steps):    # not asking for a mark (e.g. the result is on screen)
-            return Reply(self.t("use_buttons"))
+            return Reply(self.t("use_keys"), self.result_rows() if self.stage == "marks" else [self.nav_row("restart")])
         try:
-            value = float(message.strip().translate(ARABIC_DIGITS).replace(",", "."))
+            value = float(message.translate(ARABIC_DIGITS).replace(",", "."))
         except ValueError:
-            return Reply(self.t("bad_mark"))
+            return Reply(self.t("bad_mark"), self.marks_rows())
         if not 0 <= value <= 20:
-            return Reply(self.t("bad_mark"))
+            return Reply(self.t("bad_mark"), self.marks_rows())
         self.marks.append(value)
         return self.screen()
 
-    def report_text(self, message):
+    def report_text(self, message, key=None):
         if self.rep["kind"] is None:
-            return self.screen()
+            if key in REPORT_KINDS:
+                self.rep["kind"] = REPORT_KINDS[key]
+                return self.screen()
+            return self.screen(intro=self.t("pick_again"))
         message = " ".join(message.split())
         if not 5 <= len(message) <= REPORT_MAX_CHARS:
-            return Reply(self.t("rep_short", min=5, max=REPORT_MAX_CHARS))
+            return Reply(self.t("rep_short", min=5, max=REPORT_MAX_CHARS), [self.nav_row("back", "cancel")])
         now = self.clock()
         self.report_times = [x for x in self.report_times if now - x < 3600]
         if self.report_times and now - self.report_times[-1] < 60:
-            return Reply(self.t("rep_wait"))
+            return Reply(self.t("rep_wait"), [self.nav_row("back", "cancel")])
         if len(self.report_times) >= 5:
-            return Reply(self.t("rep_many"))
+            return Reply(self.t("rep_many"), [self.nav_row("back", "cancel")])
         self.report_times.append(now)
         doc = {"kind": self.rep["kind"], "message": message}
         if self.prog:                      # a program is chosen: tell the admin which one (like the website does)
@@ -707,17 +712,15 @@ class Flow:
     def finish_report(self, ok):
         """Called after the report was (not) sent: say so, then show the question the student was on."""
         self.mode, self.rep = "calc", None
-        screen = self.screen()
-        screen.text = self.t("rep_ok" if ok else "rep_fail") + "\n\n" + (screen.text or "")
-        return screen
+        return self.screen(intro=self.t("rep_ok" if ok else "rep_fail") + "\n\n")
 
 
 # ============================== TELEGRAM ==============================
 try:
-    from telegram import BotCommand, InlineKeyboardButton, InlineKeyboardMarkup, Update
+    from telegram import BotCommand, ReplyKeyboardMarkup, Update
     from telegram.constants import ParseMode
-    from telegram.error import BadRequest, TelegramError
-    from telegram.ext import ApplicationBuilder, CallbackQueryHandler, CommandHandler, ContextTypes, MessageHandler, filters
+    from telegram.error import TelegramError
+    from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes, MessageHandler, filters
 except ImportError:      # lets "--snapshot" and "--check" run without the telegram library
     Update = ContextTypes = None
 
@@ -730,7 +733,7 @@ def user_info(update):
 
 
 def keyboard(rows):
-    return InlineKeyboardMarkup([[InlineKeyboardButton(label, callback_data=data) for label, data in row] for row in rows]) if rows else None
+    return ReplyKeyboardMarkup(rows, resize_keyboard=True) if rows else None
 
 
 def get_flow(context):
@@ -784,83 +787,45 @@ async def send_report(context, payload):
         return False
 
 
-async def deliver(update, context, flow, reply):
-    """Show a Reply, then run its side effects."""
-    query = update.callback_query
-    if query:
-        await query.answer(text=reply.alert)
+async def deliver(update, context, reply):
+    """Show a Reply (text + reply keyboard), then run its side effects."""
+    flow = get_flow(context)
     if reply.text is not None:
-        markup = keyboard(reply.rows)
-        sent = None
-        try:
-            if query and reply.edit:
-                sent = await query.edit_message_text(reply.text, parse_mode=ParseMode.HTML, reply_markup=markup)
-            else:
-                target = query.message if query else update.message
-                await clear_old_keyboard(context, flow)
-                sent = await target.reply_text(reply.text, parse_mode=ParseMode.HTML, reply_markup=markup)
-        except BadRequest as e:
-            if "not modified" not in str(e).lower():
-                raise
-        if sent is not None and not isinstance(sent, bool):
-            flow_msg(context, sent)
+        await update.message.reply_text(reply.text, parse_mode=ParseMode.HTML, reply_markup=keyboard(reply.rows))
     for kind, payload in reply.effects:
         if kind == "log":
             await log_to_channel(context, payload)
         elif kind == "report":
             ok = await send_report(context, payload)
-            await deliver(update, context, flow, flow.finish_report(ok))
+            await deliver(update, context, flow.finish_report(ok))
 
 
-def flow_msg(context, message):
-    context.user_data["last_prompt"] = (message.chat_id, message.message_id)
-
-
-async def clear_old_keyboard(context, flow):
-    last = context.user_data.pop("last_prompt", None)
-    if last:
-        try:
-            await context.bot.edit_message_reply_markup(chat_id=last[0], message_id=last[1], reply_markup=None)
-        except TelegramError:
-            pass
+async def run_command(update, context, name):
+    flow = get_flow(context)
+    await deliver(update, context, flow.command(name, user_info(update)))
+    context.user_data["lang"] = flow.lang
 
 
 async def cmd_start(update, context):
     flow = get_flow(context)
-    await deliver(update, context, flow, flow.start(user_info(update)))
+    await deliver(update, context, flow.start(user_info(update)))
     context.user_data["lang"] = flow.lang
 
 
 async def cmd_restart(update, context):
-    flow = get_flow(context)
-    flow.user = user_info(update)
-    flow.restart_state()
-    await deliver(update, context, flow, flow.screen())
+    await run_command(update, context, "restart")
 
 
 async def cmd_back(update, context):
-    flow = get_flow(context)
-    if flow.lang is None or flow.stage is None:
-        return await cmd_start(update, context)
-    reply = flow.back() if flow.mode == "calc" else flow.screen()
-    reply.edit = False
-    await deliver(update, context, flow, reply)
+    await run_command(update, context, "back")
 
 
 async def cmd_lang(update, context):
-    flow = get_flow(context)
-    flow.user = user_info(update)
-    flow.new_menu()
-    flow.stage = "lang"
-    await deliver(update, context, flow, Reply(T["en"]["choose_lang"], [[("العربية", flow.cb("L:ar")), ("English", flow.cb("L:en"))]]))
+    await run_command(update, context, "language")
 
 
 async def cmd_report(update, context):
-    flow = get_flow(context)
-    flow.user = user_info(update)
-    if flow.lang is None:
-        return await cmd_start(update, context)
-    await deliver(update, context, flow, flow.open_report(user_info(update)))
+    await run_command(update, context, "report")
 
 
 async def cmd_help(update, context):
@@ -868,16 +833,11 @@ async def cmd_help(update, context):
     await update.message.reply_text(flow.t("help"))
 
 
-async def on_button(update, context):
-    flow = get_flow(context)
-    reply = flow.press(update.callback_query.data or "", user_info(update))
-    context.user_data["lang"] = flow.lang
-    await deliver(update, context, flow, reply)
-
-
 async def on_text(update, context):
     flow = get_flow(context)
-    await deliver(update, context, flow, flow.text(update.message.text or "", user_info(update)))
+    reply = flow.text(update.message.text or "", user_info(update))
+    context.user_data["lang"] = flow.lang
+    await deliver(update, context, reply)
 
 
 async def on_error(update, context):
@@ -928,7 +888,6 @@ def build_application(token):
     for name, fn in (("start", cmd_start), ("restart", cmd_restart), ("back", cmd_back), ("lang", cmd_lang), ("report", cmd_report),
                      ("help", cmd_help), ("cancel", cmd_restart)):
         app.add_handler(CommandHandler(name, fn, filters=private))
-    app.add_handler(CallbackQueryHandler(on_button))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND & private, on_text))
     app.add_error_handler(on_error)
     return app
