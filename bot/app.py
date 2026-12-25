@@ -6,15 +6,12 @@ WHAT IT DOES
   Students pick faculty > level > field > sub-field > semester, type their marks one by one and get the average.
   It uses the same programs and the same formulas as the GradeX website. It uses the classic keyboard at the bottom of the chat; every step has
   Back and Restart keys, the last mark can be fixed with "Fix last mark", the language is Arabic or English, and /report sends a report or
-  a suggestion to the Reports tab of the admin page (tagged #Telegram, with the sender's @username or name and picture).
+  a suggestion to your log channel (tagged #Telegram, with the sender's @username or name).
 
-WHERE THE PROGRAMS COME FROM  (so the bot also works alone)
-  1. BUILTIN   the programs that ship with GradeX (written in this file, edit by hand if you like).
-  2. APPROVED  a snapshot of what you approved on the website (also in this file).
-  3. LIVE      downloaded from Firebase every SYNC_MINUTES and saved in catalog_cache.json, so newly approved programs
-               appear without touching this file. If Firebase is down the bot keeps the last copy it had.
-  To refresh the snapshot inside this file:   python app.py --snapshot
-  To see what the bot knows:                  python app.py --check
+WHERE THE PROGRAMS COME FROM
+  Everything is written in this file and the bot never contacts the website.
+  BUILTIN   the programs that ship with GradeX.
+  APPROVED  the programs you add by hand: copy a P(...) block in the same format (see the examples) into the APPROVED list.
 
 RUN
   pip install "python-telegram-bot>=21"
@@ -26,28 +23,18 @@ KEEP THE TOKEN SECRET
   token into the public folder of the website (anyone could download it). The copy in the repository keeps "#####".
 """
 import asyncio
-import base64
 import html
 import json
 import logging
 import math
 import os
 import re
-import secrets
 import sys
 import time
-import urllib.error
-import urllib.parse
-import urllib.request
 
 # ============================== SETTINGS ==============================
 TOKEN = "#####"                      # <- your bot token
 LOG_CHANNEL_ID = "-1003313257206"    # channel that receives every result (see /start notice below). "" turns it off
-FIREBASE_PROJECT_ID = "unilink-4522d"
-FIREBASE_API_KEY = "AIzaSyA5Q9Z_L3MQ_Vapyz36MUDUCabis3dQj48"   # public web key (same as firebase-config.js)
-LIVE_SYNC = True                     # download newly approved programs from Firebase
-SYNC_MINUTES = 5
-CACHE_FILE = "catalog_cache.json"    # created next to this file; the bot also works without it
 REPORT_MAX_CHARS = 500
 # ======================================================================
 
@@ -164,7 +151,7 @@ BUILTIN = [
 ]
 # ==== BUILTIN-END ====
 
-# ==== APPROVED-START ==== (rewritten by: python app.py --snapshot)
+# ==== APPROVED-START ==== (paste the programs you take from the website here, same P(...)/M(...) format)
 APPROVED = [
   P("SNV", 3, "Microbiology", "", 5, [
     M("Microbial quality control techniques", "تقنيات مراقبة الجودة المكروبية", "📘", 3, "td"),
@@ -190,7 +177,7 @@ def clean_str(value, limit):
 
 
 def clean_program(raw):
-    """Check a program (from this file, the cache or Firebase). Returns None when it is not usable."""
+    """Check a program (from this file). Returns None when it is not usable."""
     try:
         faculty = clean_str(raw["faculty"], 60)
         year, semester = int(raw["year"]), int(raw["semester"])
@@ -218,50 +205,15 @@ def pkey(p):
     return (p["faculty"], p["year"], p["field"], p["subfield"], p["semester"])
 
 
-def from_site(doc):
-    """A program as stored by the website (Firebase / approved-catalog.js) -> bot format."""
-    mods = []
-    for m in doc.get("modules", []):
-        kind = "tdtp" if m.get("hasBothTd") else "td" if m.get("hasTd") else "exam"
-        ar = m.get("labelAr") or ""
-        mods.append({"en": m.get("labelEn"), "ar": "" if ar == m.get("labelEn") else ar, "emoji": m.get("emoji") or "📘",
-                     "coeff": m.get("coeff", 2), "kind": kind, "w": m.get("tdWeight", 0.4)})
-    return clean_program({"faculty": doc.get("faculty"), "year": doc.get("year"), "field": doc.get("field"),
-                          "subfield": doc.get("subfield"), "semester": doc.get("semester"), "modules": mods})
-
-
-# ============================== CATALOG (built-in + approved + live) ==============================
+# ============================== CATALOG (everything is written in this file) ==============================
 class Catalog:
     def __init__(self):
-        self.base = {}
-        for raw in BUILTIN + APPROVED:                 # later wins, like the website
+        self.programs = {}
+        for raw in BUILTIN + APPROVED:                 # later wins
             p = clean_program(raw)
             if p:
-                self.base[pkey(p)] = p
-        self.live = {}
-        self.programs = dict(self.base)
-        self.synced_at = 0.0
-        self.sync_error = ""
+                self.programs[pkey(p)] = p
 
-    def set_live(self, programs):
-        self.live = {pkey(p): p for p in programs}
-        self.programs = {**self.base, **self.live}
-
-    def load_cache(self):
-        try:
-            with open(os.path.join(os.path.dirname(SELF), CACHE_FILE), encoding="utf-8") as f:
-                self.set_live([p for p in map(clean_program, json.load(f)) if p])
-        except (OSError, ValueError):
-            pass
-
-    def save_cache(self):
-        try:
-            with open(os.path.join(os.path.dirname(SELF), CACHE_FILE), "w", encoding="utf-8") as f:
-                json.dump(list(self.live.values()), f, ensure_ascii=False)
-        except OSError as e:
-            logger.warning("could not write cache: %s", e)
-
-    # choices, in the order the student sees them
     def _where(self, **want):
         return [p for p in self.programs.values() if all(p[k] == v for k, v in want.items())]
 
@@ -284,64 +236,6 @@ class Catalog:
 
     def get(self, faculty, year, field, subfield, semester):
         return self.programs.get((faculty, year, field, subfield, semester))
-
-
-# ============================== FIREBASE (plain HTTPS, no extra library) ==============================
-FS_ROOT = f"https://firestore.googleapis.com/v1/projects/{FIREBASE_PROJECT_ID}/databases/(default)/documents"
-
-
-def fs_value(v):
-    if "stringValue" in v:
-        return v["stringValue"]
-    if "integerValue" in v:
-        return int(v["integerValue"])
-    if "doubleValue" in v:
-        return float(v["doubleValue"])
-    if "booleanValue" in v:
-        return v["booleanValue"]
-    if "arrayValue" in v:
-        return [fs_value(x) for x in v["arrayValue"].get("values", [])]
-    if "mapValue" in v:
-        return {k: fs_value(x) for k, x in v["mapValue"].get("fields", {}).items()}
-    return None
-
-
-def fetch_published():
-    """All programs the owner published, in bot format. Raises on network or permission problems."""
-    docs, token = [], None
-    for _ in range(20):
-        url = f"{FS_ROOT}/published?pageSize=300&key={urllib.parse.quote(FIREBASE_API_KEY)}" + (f"&pageToken={urllib.parse.quote(token)}" if token else "")
-        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "GradeXBot"}), timeout=20) as r:
-            data = json.load(r)
-        docs += data.get("documents", [])
-        token = data.get("nextPageToken")
-        if not token:
-            break
-    out = []
-    for d in docs:
-        p = from_site({k: fs_value(v) for k, v in d.get("fields", {}).items()})
-        if p:
-            out.append(p)
-    return out
-
-
-def fs_field(v):
-    return {"integerValue": str(v)} if isinstance(v, int) else {"stringValue": str(v)}
-
-
-def send_report_to_firebase(doc):
-    """Create a document in `reports` (the same collection the website writes to). Raises on failure."""
-    fields = {k: fs_field(v) for k, v in doc.items() if v not in ("", None)}
-    fields["status"] = {"stringValue": "new"}
-    body = {"writes": [{
-        "update": {"name": f"projects/{FIREBASE_PROJECT_ID}/databases/(default)/documents/reports/tg{secrets.token_hex(9)}", "fields": fields},
-        "updateTransforms": [{"fieldPath": "createdAt", "setToServerValue": "REQUEST_TIME"}],
-        "currentDocument": {"exists": False},
-    }]}
-    req = urllib.request.Request(f"{FS_ROOT}:commit?key={urllib.parse.quote(FIREBASE_API_KEY)}", data=json.dumps(body).encode(),
-                                 headers={"Content-Type": "application/json", "User-Agent": "GradeXBot"}, method="POST")
-    with urllib.request.urlopen(req, timeout=20) as r:
-        r.read()
 
 
 # ============================== TEXTS ==============================
@@ -721,7 +615,7 @@ try:
     from telegram.constants import ParseMode
     from telegram.error import TelegramError
     from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes, MessageHandler, filters
-except ImportError:      # lets "--snapshot" and "--check" run without the telegram library
+except ImportError:      
     Update = ContextTypes = None
 
 CATALOG = Catalog()
@@ -760,27 +654,17 @@ async def log_to_channel(context, payload):
         logger.error("Failed to log to channel: %s", e)
 
 
-async def profile_picture(bot, user_id):
-    """Smallest profile picture as base64 (about 160 px), or "" when there is none or it is not allowed."""
-    try:
-        photos = await bot.get_user_profile_photos(user_id, limit=1)
-        if not photos.total_count:
-            return ""
-        smallest = min(photos.photos[0], key=lambda s: s.width * s.height)
-        data = bytes(await (await bot.get_file(smallest.file_id)).download_as_bytearray())
-        return base64.b64encode(data).decode() if len(data) <= 28000 else ""
-    except Exception as e:
-        logger.info("no profile picture: %s", e)
-        return ""
-
-
 async def send_report(context, payload):
-    u, doc = payload["user"], dict(payload["doc"])
-    doc.update(source="telegram", tgName=clean_str(u.get("full_name"), 60), tgUsername=clean_str(u.get("username"), 40),
-               tgPhoto=await profile_picture(context.bot, u["id"]))
-    doc["message"] = doc["message"][:REPORT_MAX_CHARS]
+    """Forward a report/suggestion to the owner's channel (no website involved)."""
+    if not LOG_CHANNEL_ID:
+        return False
+    u, doc = payload["user"], payload["doc"]
+    where = " · ".join(str(doc[k]) for k in ("faculty", "year", "field", "subfield", "semester") if doc.get(k) not in (None, ""))
+    text = (f"📝 <b>#{html.escape(doc['kind'])}</b> #Telegram\n👤 {html.escape(u.get('full_name') or 'Unknown')}"
+            f" · {html.escape('@' + u['username'] if u.get('username') else 'no username')} · <code>{u.get('id')}</code>\n"
+            + (f"📚 {html.escape(where)}\n" if where else "") + f"\n{html.escape(doc['message'][:REPORT_MAX_CHARS])}")
     try:
-        await asyncio.to_thread(send_report_to_firebase, doc)
+        await context.bot.send_message(chat_id=LOG_CHANNEL_ID, text=text, parse_mode=ParseMode.HTML)
         return True
     except Exception as e:
         logger.error("report failed: %s", e)
@@ -850,26 +734,6 @@ async def on_error(update, context):
         pass
 
 
-async def sync_once():
-    if not LIVE_SYNC:
-        return
-    try:
-        programs = await asyncio.to_thread(fetch_published)
-        CATALOG.set_live(programs)
-        CATALOG.synced_at, CATALOG.sync_error = time.time(), ""
-        CATALOG.save_cache()
-        logger.info("synced %d live programs", len(programs))
-    except Exception as e:     # offline or Firebase down: keep what we have
-        CATALOG.sync_error = str(e)
-        logger.warning("sync failed, using the programs already known: %s", e)
-
-
-async def sync_loop():
-    while True:
-        await sync_once()
-        await asyncio.sleep(max(1, SYNC_MINUTES) * 60)
-
-
 async def post_init(app):
     for lang, code in (("en", None), ("ar", "ar")):
         t = T[lang]
@@ -879,7 +743,6 @@ async def post_init(app):
             await app.bot.set_my_commands(commands, language_code=code)
         except TelegramError as e:
             logger.warning("could not set commands: %s", e)
-    app.create_task(sync_loop())
 
 
 def build_application(token):
@@ -893,61 +756,12 @@ def build_application(token):
     return app
 
 
-# ============================== SNAPSHOT / CHECK ==============================
-def render_programs(programs):
-    def q(s):
-        return json.dumps(s, ensure_ascii=False)
-    out = []
-    for p in sorted(programs, key=lambda p: (p["faculty"], p["year"], p["field"], p["subfield"], p["semester"])):
-        mods = []
-        for m in p["modules"]:
-            w = f", {m['w']}" if m["kind"] != "exam" and abs(m["w"] - 0.4) > 1e-9 else ""
-            mods.append(f"    M({q(m['en'])}, {q(m['ar'])}, {q(m['emoji'])}, {m['coeff']}, {q(m['kind'])}{w}),")
-        out.append(f"  P({q(p['faculty'])}, {p['year']}, {q(p['field'])}, {q(p['subfield'])}, {p['semester']}, [\n" + "\n".join(mods) + "\n  ]),")
-    return "\n".join(out)
-
-
-def snapshot():
-    """Rewrite the APPROVED block of this file with everything that is live on the website now."""
-    programs = fetch_published()
-    with open(SELF, encoding="utf-8") as f:
-        source = f.read()
-    pattern = re.compile(r"(# ==== APPROVED-START ====[^\n]*\nAPPROVED = \[\n)(.*?)(\n\]\n# ==== APPROVED-END ====)", re.S)
-    if not pattern.search(source):
-        sys.exit("Could not find the APPROVED block in this file.")
-    with open(SELF + ".bak", "w", encoding="utf-8") as f:
-        f.write(source)
-    new = pattern.sub(lambda m: m.group(1) + render_programs(programs) + m.group(3), source, count=1)
-    compile(new, SELF, "exec")      # never save a file that does not even parse
-    with open(SELF, "w", encoding="utf-8") as f:
-        f.write(new)
-    print(f"Snapshot saved: {len(programs)} approved program(s). The old file is app.py.bak.")
-
-
-def check():
-    print(f"built-in {len(BUILTIN)}, approved snapshot {len(APPROVED)}, in the catalog {len(CATALOG.base)}")
-    try:
-        live = fetch_published()
-        print(f"live on Firebase: {len(live)} program(s)")
-        CATALOG.set_live(live)
-    except Exception as e:
-        print("Firebase not reachable:", e)
-    for f in CATALOG.faculties():
-        for y in CATALOG.years(f):
-            print(f"  {f} · year {y}: {sum(1 for p in CATALOG.programs.values() if p['faculty'] == f and p['year'] == y)} program(s)")
-
-
 def main():
-    if "--snapshot" in sys.argv:
-        return snapshot()
-    if "--check" in sys.argv:
-        return check()
     token = TOKEN if TOKEN not in ("", "#####") else os.getenv("TELEGRAM_TOKEN", "")
     if not token:
         sys.exit("Put your bot token in TOKEN at the top of app.py (or set TELEGRAM_TOKEN).")
     if Update is None:
         sys.exit('Install the library first:  pip install "python-telegram-bot>=21"')
-    CATALOG.load_cache()
     # Always start on a fresh event loop. In a console (PythonAnywhere, IDLE, a notebook) the previous run leaves a
     # closed loop behind and the bot would stop at once with "Event loop is closed".
     asyncio.set_event_loop(asyncio.new_event_loop())
