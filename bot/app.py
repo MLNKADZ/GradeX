@@ -255,7 +255,7 @@ T = {
         "prompt": "{emoji} Enter {what} {name} score:",
         "bad_mark": "❌ Enter a number between 0 and 20 (for example 15.5).",
         "result_head": "╔═══ 📊 {title} Results ═══╗",
-        "result_avg": "🎓 Your {what} Semester {n} Average: <code>{avg}</code>",
+        "result_avg": "🎓 <b>Your {what} Semester {n} Average:</b> <code>{avg}</code>",
         "no_programs": "⚠️ No programs are available right now. Try again later.",
         "use_keys": "👇 Please use the keys below, or send /start to begin.",
         "pick_again": "❓ I did not understand that. Use the keys below.\n\n",
@@ -283,7 +283,7 @@ T = {
         "prompt": "{emoji} دخل نقطة {what} {name}:",
         "bad_mark": "❌ دخل رقم بين 0 و20 (مثلا 15.5).",
         "result_head": "╔═══ 📊 نتائج {title} ═══╗",
-        "result_avg": "🎓 معدلك في {what} {sem}: <code>{avg}</code>",
+        "result_avg": "🎓 <b>معدلك في {what} {sem}:</b> <code>{avg}</code>",
         "no_programs": "⚠️ ما فيه حتى برنامج متاح دوك. حاول مرة أخرى بعد شوية.",
         "use_keys": "👇 استعمل الأزرار اللي لتحت، ولا ابعث /start للبداية.",
         "pick_again": "❓ ما فهمتش. استعمل الأزرار اللي لتحت.\n\n",
@@ -453,7 +453,7 @@ class Flow:
         return Reply(intro + self.t(title), rows)
 
     def marks_rows(self):
-        return [self.nav_row("fix", "back", "restart")] if self.marks else [self.nav_row("back", "restart")]
+        return []       # no keys while the student types marks (/back, /restart and /report still work)
 
     def marks_screen(self, eff, intro=""):
         prog = self.cat.get(eff["faculty"], eff["year"], eff["field"], eff["sub"], eff["sem"])
@@ -487,11 +487,11 @@ class Flow:
             i += n
         avg = semester_average(prog, scores)
         names = [m["ar"] if self.lang == "ar" and m["ar"] else m["en"] for m in prog["modules"]]
-        width = max(len(n) for n in names) + 1
-        lines = [f"• {m['emoji']} {(n + ':').ljust(width)} {fmt(s):>5}" for m, n, s in zip(prog["modules"], names, scores)]
-        parts = [prog["faculty"]] + self.path_parts()
+        width = max(len(n) for n in names) + 2
+        lines = [f"• {html.escape(m['emoji'])} {html.escape(n)}:{' ' * (width - len(n))}<code>{shown(s):>5.2f}</code>" for m, n, s in zip(prog["modules"], names, scores)]
+        parts = ([prog["faculty"]] if prog["faculty"] != "SNV" else []) + self.path_parts()
         what = prog["field"] or prog["subfield"] or prog["faculty"]
-        text = (self.t("result_head", title=html.escape(" - ".join(parts))) + "\n\n<pre>" + html.escape("\n".join(lines)) + "</pre>\n\n"
+        text = (self.t("result_head", title=html.escape(" - ".join(parts))) + "\n\n" + "\n".join(lines) + "\n\n"
                 + self.t("result_avg", what=html.escape(what), n=prog["semester"], sem=html.escape(self.sem_label(prog["semester"])), avg=fmt(avg)))
         results = {m["en"]: s for m, s in zip(prog["modules"], scores)}
         title = " · ".join(filter(None, [prog["faculty"], self.year_label(prog["year"], "en"), prog["field"], prog["subfield"], f"Semester {prog['semester']}"]))
@@ -611,7 +611,7 @@ class Flow:
 
 # ============================== TELEGRAM ==============================
 try:
-    from telegram import BotCommand, ReplyKeyboardMarkup, Update
+    from telegram import BotCommand, ReplyKeyboardMarkup, ReplyKeyboardRemove, Update
     from telegram.constants import ParseMode
     from telegram.error import TelegramError
     from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes, MessageHandler, filters
@@ -627,7 +627,7 @@ def user_info(update):
 
 
 def keyboard(rows):
-    return ReplyKeyboardMarkup(rows, resize_keyboard=True) if rows else None
+    return ReplyKeyboardMarkup(rows, resize_keyboard=True, one_time_keyboard=True) if rows else ReplyKeyboardRemove()
 
 
 def get_flow(context):
